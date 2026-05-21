@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Centro de Ayuda – Microsoft</title>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#0078d4;--blue-dark:#005a9e;--blue-light:#cce4f6;
+  --gray-bg:#f3f2f1;--gray-mid:#e1dfdd;--gray-text:#605e5c;
+  --dark:#201f1e;--white:#fff;--green:#107c10;--red:#d13438;
+  --yellow:#f7a700;
+  --font:'Segoe UI',system-ui,sans-serif;
+  --radius:4px;--shadow:0 2px 8px rgba(0,0,0,.12);
+}
+body{font-family:var(--font);background:var(--gray-bg);color:var(--dark);min-height:100vh}
+
+/* ── OVERLAY & MODALS ── */
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center}
+#overlay.active{display:flex}
+.modal{background:white;border-radius:6px;width:90%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.25);animation:fadeUp .2s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--gray-mid);background:var(--blue)}
+.modal-header h2{color:white;font-size:16px;font-weight:600}
+.modal-close{background:none;border:none;color:white;font-size:22px;cursor:pointer;line-height:1;padding:0 4px}
+.modal-body{padding:20px}
+.modal-body p{font-size:13px;color:var(--gray-text);margin-bottom:16px;line-height:1.6}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;font-weight:600;margin-bottom:5px;color:var(--dark)}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;font-size:13px;font-family:var(--font);border:1px solid var(--gray-mid);border-radius:var(--radius);outline:none;transition:border-color .15s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--blue)}
+.form-group textarea{resize:vertical;min-height:90px}
+.btn-primary{background:var(--blue);color:white;border:none;padding:10px 20px;border-radius:var(--radius);font-size:13px;font-weight:600;font-family:var(--font);cursor:pointer;transition:background .15s;width:100%}
+.btn-primary:hover{background:var(--blue-dark)}
+.btn-secondary{background:white;color:var(--blue);border:1px solid var(--blue);padding:10px 20px;border-radius:var(--radius);font-size:13px;font-weight:600;font-family:var(--font);cursor:pointer;transition:all .15s;width:100%;margin-top:8px}
+.btn-secondary:hover{background:var(--blue-light)}
+.success-msg{display:none;text-align:center;padding:20px}
+.success-msg .check{font-size:48px;margin-bottom:12px}
+.success-msg h3{font-size:16px;font-weight:600;margin-bottom:8px;color:var(--green)}
+.success-msg p{font-size:13px;color:var(--gray-text)}
+
+/* CHAT MODAL */
+.chat-window{display:flex;flex-direction:column;height:420px}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:#fafafa}
+.msg{max-width:75%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5}
+.msg.bot{background:var(--blue-light);color:var(--dark);align-self:flex-start;border-bottom-left-radius:2px}
+.msg.user{background:var(--blue);color:white;align-self:flex-end;border-bottom-right-radius:2px}
+.msg .msg-from{font-size:10px;font-weight:600;margin-bottom:3px;opacity:.7}
+.typing{display:flex;gap:4px;align-items:center;padding:10px 14px;background:var(--blue-light);border-radius:12px;border-bottom-left-radius:2px;align-self:flex-start}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--gray-text);animation:blink 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
+.chat-input-row{display:flex;gap:8px;padding:12px;border-top:1px solid var(--gray-mid)}
+.chat-input-row input{flex:1;padding:9px 12px;font-size:13px;font-family:var(--font);border:1px solid var(--gray-mid);border-radius:var(--radius);outline:none}
+.chat-input-row input:focus{border-color:var(--blue)}
+.chat-send{background:var(--blue);color:white;border:none;padding:9px 16px;border-radius:var(--radius);cursor:pointer;font-size:14px}
+.chat-send:hover{background:var(--blue-dark)}
+.quick-replies{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px;background:#fafafa}
+.qr{background:white;border:1px solid var(--blue);color:var(--blue);padding:5px 12px;border-radius:12px;font-size:11px;cursor:pointer;font-family:var(--font);transition:all .15s}
+.qr:hover{background:var(--blue);color:white}
+
+/* ARTICLE MODAL */
+.article-content{padding:20px}
+.article-content h3{font-size:15px;font-weight:600;margin-bottom:12px}
+.article-content .steps{list-style:decimal;padding-left:20px;display:flex;flex-direction:column;gap:10px}
+.article-content .steps li{font-size:13px;color:var(--dark);line-height:1.6}
+.article-content .steps li strong{color:var(--blue)}
+.article-content .note{background:var(--blue-light);border-left:3px solid var(--blue);padding:10px 14px;margin-top:16px;font-size:12px;border-radius:0 var(--radius) var(--radius) 0}
+.article-feedback{padding:16px 20px;border-top:1px solid var(--gray-mid);display:flex;align-items:center;gap:12px;font-size:12px;color:var(--gray-text)}
+.fb-btn{background:none;border:1px solid var(--gray-mid);padding:5px 14px;border-radius:12px;font-size:12px;cursor:pointer;font-family:var(--font);transition:all .15s}
+.fb-btn:hover{background:var(--blue);color:white;border-color:var(--blue)}
+
+/* TICKET DETAIL MODAL */
+.ticket-detail-body{padding:20px}
+.ticket-detail-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--gray-mid);font-size:13px}
+.ticket-detail-row:last-child{border-bottom:none}
+.ticket-detail-row .label{color:var(--gray-text);font-weight:600;min-width:120px}
+.ticket-detail-row .value{color:var(--dark);text-align:right;flex:1}
+.ticket-timeline{margin-top:20px}
+.ticket-timeline h4{font-size:13px;font-weight:600;margin-bottom:12px}
+.timeline-item{display:flex;gap:12px;margin-bottom:14px}
+.timeline-dot{width:10px;height:10px;border-radius:50%;background:var(--blue);margin-top:4px;flex-shrink:0}
+.timeline-dot.green{background:var(--green)}
+.timeline-dot.gray{background:var(--gray-text)}
+.timeline-info .t-title{font-size:13px;font-weight:600}
+.timeline-info .t-date{font-size:11px;color:var(--gray-text);margin-top:2px}
+.timeline-info .t-desc{font-size:12px;color:var(--gray-text);margin-top:4px;line-height:1.5}
+
+/* ── HEADER ── */
+header{background:white;border-bottom:1px solid var(--gray-mid);position:sticky;top:0;z-index:100}
+.header-top{display:flex;align-items:center;gap:16px;padding:0 24px;height:48px;background:var(--blue)}
+.ms-logo{display:flex;gap:3px;flex-shrink:0}
+.ms-logo span{width:14px;height:14px;display:block}
+.sq1{background:#f25022}.sq2{background:#7fba00}.sq3{background:#00a4ef}.sq4{background:#ffb900}
+.ms-logo-text{color:white;font-size:15px;font-weight:600}
+.header-top nav{margin-left:auto;display:flex;gap:4px;align-items:center}
+.header-top nav a{color:rgba(255,255,255,.85);text-decoration:none;font-size:13px;padding:4px 10px;border-radius:var(--radius);cursor:pointer;transition:background .15s;white-space:nowrap}
+.header-top nav a:hover,.header-top nav a.active{background:rgba(255,255,255,.2);color:white}
+.btn-signin{background:white!important;color:var(--blue)!important;font-weight:600!important;padding:4px 14px!important}
+.btn-signin:hover{background:var(--blue-light)!important}
+.ticket-badge{background:var(--red);color:white;border-radius:10px;font-size:10px;font-weight:700;padding:1px 6px;margin-left:4px;vertical-align:middle}
+.header-sub{display:flex;align-items:center;gap:16px;padding:0 24px;height:48px}
+.section-title{font-size:14px;font-weight:600}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray-text)}
+.breadcrumb a{color:var(--blue);text-decoration:none;cursor:pointer}
+.breadcrumb a:hover{text-decoration:underline}
+
+/* ── PAGES ── */
+.page{display:none;animation:fadeIn .2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ── HERO ── */
+.hero{background:var(--blue);padding:48px 24px 56px;text-align:center;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:32px;background:var(--gray-bg);clip-path:ellipse(55% 100% at 50% 100%)}
+.hero h1{color:white;font-size:28px;font-weight:300;margin-bottom:24px}
+.hero h1 strong{font-weight:600}
+.search-bar{display:flex;max-width:560px;margin:0 auto;background:white;border-radius:2px;box-shadow:0 4px 16px rgba(0,0,0,.2);overflow:hidden}
+.search-bar input{flex:1;padding:12px 16px;font-size:14px;font-family:var(--font);border:none;outline:none;color:var(--dark)}
+.search-bar button{background:var(--blue-dark);color:white;border:none;padding:0 20px;cursor:pointer;font-size:16px;transition:background .15s}
+.search-bar button:hover{background:#004578}
+.search-tags{margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.search-tags a{color:rgba(255,255,255,.85);font-size:12px;background:rgba(255,255,255,.15);padding:4px 12px;border-radius:12px;text-decoration:none;cursor:pointer;transition:background .15s}
+.search-tags a:hover{background:rgba(255,255,255,.28);color:white}
+
+/* ── CONTAINER ── */
+.container{max-width:1100px;margin:0 auto;padding:32px 24px}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-header h2{font-size:18px;font-weight:600}
+.section-header a{font-size:13px;color:var(--blue);text-decoration:none;cursor:pointer}
+.section-header a:hover{text-decoration:underline}
+
+/* ── PRODUCTS ── */
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:40px}
+.product-card{background:white;border:1px solid var(--gray-mid);border-radius:var(--radius);padding:20px 16px;text-align:center;cursor:pointer;transition:box-shadow .15s,border-color .15s;display:flex;flex-direction:column;align-items:center;gap:10px}
+.product-card:hover{box-shadow:var(--shadow);border-color:var(--blue)}
+.product-icon{width:40px;height:40px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.product-card span{font-size:12px;font-weight:600;color:var(--dark)}
+
+/* ── TWO COL ── */
+.two-col{display:grid;grid-template-columns:1fr 340px;gap:24px;margin-bottom:40px}
+.articles-list{display:flex;flex-direction:column;gap:2px}
+.article-item{background:white;border:1px solid var(--gray-mid);border-radius:var(--radius);padding:16px 20px;display:flex;gap:16px;align-items:flex-start;transition:box-shadow .15s;cursor:pointer}
+.article-item:hover{box-shadow:var(--shadow);border-color:var(--blue)}
+.article-icon{width:36px;height:36px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;margin-top:2px}
+.article-body h3{font-size:14px;font-weight:600;margin-bottom:4px}
+.article-body p{font-size:12px;color:var(--gray-text);line-height:1.5}
+.article-meta{margin-top:6px;display:flex;gap:12px;align-items:center;font-size:11px;color:var(--gray-text)}
+.tag{background:var(--blue-light);color:var(--blue-dark);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+
+/* ── SIDEBAR ── */
+.sidebar{display:flex;flex-direction:column;gap:16px}
+.sidebar-card{background:white;border:1px solid var(--gray-mid);border-radius:var(--radius);overflow:hidden}
+.sidebar-card-header{padding:14px 16px;font-size:13px;font-weight:600;border-bottom:1px solid var(--gray-mid);background:var(--gray-bg)}
+.sidebar-list{list-style:none}
+.sidebar-list li a{display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:13px;color:var(--blue);text-decoration:none;border-bottom:1px solid var(--gray-mid);cursor:pointer;transition:background .12s}
+.sidebar-list li:last-child a{border-bottom:none}
+.sidebar-list li a:hover{background:var(--gray-bg)}
+.contact-card{background:var(--blue);color:white;border-radius:var(--radius);padding:20px}
+.contact-card h3{font-size:14px;font-weight:600;margin-bottom:6px}
+.contact-card p{font-size:12px;opacity:.85;margin-bottom:14px;line-height:1.5}
+.contact-btns{display:flex;flex-direction:column;gap:8px}
+.btn-contact{background:white;color:var(--blue);border:none;padding:9px 16px;border-radius:var(--radius);font-size:13px;font-weight:600;font-family:var(--font);cursor:pointer;transition:background .15s;display:flex;align-items:center;gap:8px}
+.btn-contact:hover{background:var(--blue-light)}
+.btn-contact-outline{background:transparent;color:white;border:1px solid rgba(255,255,255,.5);padding:9px 16px;border-radius:var(--radius);font-size:13px;font-weight:600;font-family:var(--font);cursor:pointer;transition:background .15s;display:flex;align-items:center;gap:8px}
+.btn-contact-outline:hover{background:rgba(255,255,255,.15)}
+
+/* ── TOPICS ── */
+.topics-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:40px}
+.topic-card{background:white;border:1px solid var(--gray-mid);border-radius:var(--radius);padding:18px;transition:box-shadow .15s}
+.topic-card:hover{box-shadow:var(--shadow)}
+.topic-card h3{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.topic-card ul{list-style:none}
+.topic-card ul li a{display:block;padding:4px 0;font-size:12px;color:var(--blue);text-decoration:none;cursor:pointer}
+.topic-card ul li a:hover{text-decoration:underline}
+
+/* ── STATUS ── */
+.status-banner{background:#dff6dd;border:1px solid #107c10;border-radius:var(--radius);padding:12px 16px;display:flex;align-items:center;gap:12px;margin-bottom:24px;font-size:13px}
+.status-dot{width:10px;height:10px;border-radius:50%;background:var(--green);flex-shrink:0}
+
+/* ── PRODUCT PAGE ── */
+.product-page-header{background:white;border-bottom:1px solid var(--gray-mid);padding:24px;display:flex;align-items:center;gap:16px}
+.product-page-icon{width:56px;height:56px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px}
+.product-page-header h1{font-size:22px;font-weight:600}
+.product-page-header p{font-size:13px;color:var(--gray-text);margin-top:4px}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--gray-mid);margin-bottom:24px}
+.tab{padding:12px 20px;font-size:13px;font-weight:600;cursor:pointer;color:var(--gray-text);border-bottom:2px solid transparent;margin-bottom:-2px;transition:color .15s}
+.tab:hover{color:var(--blue)}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.faq-item{background:white;border:1px solid var(--gray-mid);border-radius:var(--radius);margin-bottom:4px;overflow:hidden}
+.faq-q{padding:14px 16px;font-size:13px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:background .15s}
+.faq-q:hover{background:var(--gray-bg)}
+.faq-q .arrow{transition:transform .2s;font-size:11px}
+.faq-item.open .faq-q .arrow{transform:rotate(180deg)}
+.faq-a{display:none;padding:0 16px 14px;font-size:13px;color:var(--gray-text);line-height:1.7}
+.faq-item.open .faq-a{display:block}
+
+/* ── SEARCH RESULTS ── */
+.search-results{background:white;border:1px solid var(--gray-mid);border-radius:var(--radius);margin-bottom:40px;overflow:hidden}
+.search-result-item{padding:16px 20px;border-bottom:1px solid var(--gray-mid);cursor:pointer;transition:background .12s}
+.search-result-item:last-child{border-bottom:none}
+.search-result-item:hover{background:var(--gray-bg)}
+.search-result-item h3{font-size:14px;color:var(--blue);font-weight:600;margin-bottom:4px}
+.search-result-item p{font-size:12px;color:var(--gray-text);line-height:1.5}
+.no-results{padding:32px;text-align:center;color:var(--gray-text);font-size:14px}
+
+/* ── STATUS PAGE ── */
+.service-status-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:24px}
+.service-item{background:white;border:1px solid var(--gray-mid);border-radius:var(--radius);padding:16px;display:flex;align-items:center;gap:12px}
+.status-indicator{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.status-ok{background:#107c10}.status-warn{background:#f7a700}.status-err{background:#d13438}
+.service-item .svc-name{font-size:13px;font-weight:600}
+.service-item .svc-status{font-size:11px;color:var(--gray-text)}
+
+/* ── TICKETS PAGE ── */
+.tickets-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.tickets-toolbar select{padding:8px 12px;font-size:13px;font-family:var(--font);border:1px solid var(--gray-mid);border-radius:var(--radius);outline:none;background:white;cursor:pointer}
+.tickets-toolbar select:focus{border-color:var(--blue)}
+.tickets-toolbar .search-tickets{flex:1;min-width:200px;padding:8px 12px;font-size:13px;font-family:var(--font);border:1px solid var(--gray-mid);border-radius:var(--radius);outline:none}
+.tickets-toolbar .search-tickets:focus{border-color:var(--blue)}
+.tickets-toolbar .btn-new{background:var(--blue);color:white;border:none;padding:8px 16px;border-radius:var(--radius);font-size:13px;font-weight:600;font-family:var(--font);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.tickets-toolbar .btn-new:hover{background:var(--blue-dark)}
+
+.tickets-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.stat-card{background:white;border:1px solid var(--gray-mid);border-radius:var(--radius);padding:16px;text-align:center}
+.stat-card .stat-num{font-size:28px;font-weight:700;line-height:1}
+.stat-card .stat-label{font-size:12px;color:var(--gray-text);margin-top:4px}
+.stat-card.blue .stat-num{color:var(--blue)}
+.stat-card.green .stat-num{color:var(--green)}
+.stat-card.yellow .stat-num{color:var(--yellow)}
+.stat-card.red .stat-num{color:var(--red)}
+
+.tickets-table{background:white;border:1px solid var(--gray-mid);border-radius:var(--radius);overflow:hidden;margin-bottom:24px}
+.tickets-table-header{display:grid;grid-template-columns:120px 1fr 120px 100px 110px 80px;gap:8px;padding:12px 16px;background:var(--gray-bg);border-bottom:1px solid var(--gray-mid);font-size:11px;font-weight:600;color:var(--gray-text);text-transform:uppercase;letter-spacing:.5px}
+.ticket-row{display:grid;grid-template-columns:120px 1fr 120px 100px 110px 80px;gap:8px;padding:14px 16px;border-bottom:1px solid var(--gray-mid);align-items:center;cursor:pointer;transition:background .12s}
+.ticket-row:last-child{border-bottom:none}
+.ticket-row:hover{background:#f9f8f7}
+.ticket-row .t-id{font-size:12px;font-weight:700;color:var(--blue)}
+.ticket-row .t-subject{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticket-row .t-subject .t-sub{font-size:11px;color:var(--gray-text);font-weight:400;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticket-row .t-product{font-size:12px;color:var(--gray-text)}
+.ticket-row .t-date{font-size:12px;color:var(--gray-text)}
+.ticket-row .t-priority{font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;text-align:center;width:fit-content}
+.priority-normal{background:#e8f3fd;color:var(--blue-dark)}
+.priority-alta{background:#fff4e0;color:#8a5700}
+.priority-urgente{background:#fde8e8;color:var(--red)}
+.ticket-status{font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;text-align:center;width:fit-content}
+.status-abierto{background:#dff6dd;color:var(--green)}
+.status-proceso{background:#fff4e0;color:#8a5700}
+.status-cerrado{background:var(--gray-mid);color:var(--gray-text)}
+.status-esperando{background:#e8f3fd;color:var(--blue-dark)}
+
+.empty-tickets{padding:60px 24px;text-align:center}
+.empty-tickets .empty-icon{font-size:52px;margin-bottom:16px}
+.empty-tickets h3{font-size:16px;font-weight:600;margin-bottom:8px}
+.empty-tickets p{font-size:13px;color:var(--gray-text);margin-bottom:20px}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--dark);color:white;padding:12px 20px;border-radius:var(--radius);font-size:13px;opacity:0;transition:opacity .3s;z-index:300;pointer-events:none;max-width:280px}
+#toast.show{opacity:1}
+
+/* ── FOOTER ── */
+footer{background:var(--dark);color:rgba(255,255,255,.7);padding:32px 24px;margin-top:40px}
+.footer-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:24px;margin-bottom:24px}
+.footer-col h4{color:white;font-size:12px;font-weight:600;margin-bottom:10px}
+.footer-col ul{list-style:none}
+.footer-col ul li a{color:rgba(255,255,255,.6);font-size:12px;text-decoration:none;line-height:2;cursor:pointer;display:block}
+.footer-col ul li a:hover{color:white}
+.footer-bottom{max-width:1100px;margin:0 auto;border-top:1px solid rgba(255,255,255,.1);padding-top:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:11px}
+.footer-bottom a{color:rgba(255,255,255,.6);text-decoration:none;cursor:pointer}
+.footer-bottom a:hover{color:white}
+.ms-logo-sm{display:flex;gap:2px}
+.ms-logo-sm span{width:10px;height:10px;display:block}
+
+/* ── ROLE SYSTEM ── */
+.demo-account-btn{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;background:white;border:1px solid var(--gray-mid);border-radius:var(--radius);cursor:pointer;font-family:var(--font);transition:all .15s;text-align:left}
+.demo-account-btn:hover{border-color:var(--blue);box-shadow:0 2px 8px rgba(0,120,212,.12)}
+.demo-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.demo-info{display:flex;flex-direction:column;flex:1}
+.demo-info strong{font-size:13px;color:var(--dark)}
+.demo-info span{font-size:11px;color:var(--gray-text)}
+.demo-arrow{color:var(--blue);font-size:16px;font-weight:600}
+.user-menu-btn{background:rgba(255,255,255,.15);border:none;color:white;padding:5px 10px;border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;gap:7px;font-size:13px;font-family:var(--font);font-weight:600;transition:background .15s}
+.user-menu-btn:hover{background:rgba(255,255,255,.25)}
+.user-avatar-sm{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:14px}
+.user-dropdown{position:absolute;right:0;top:calc(100% + 8px);background:white;border:1px solid var(--gray-mid);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.15);min-width:220px;z-index:999;animation:fadeUp .15s ease}
+.user-dropdown-header{padding:12px 16px;display:flex;align-items:center;gap:8px}
+.user-dropdown-divider{height:1px;background:var(--gray-mid);margin:4px 0}
+.user-dropdown a{display:block;padding:9px 16px;font-size:13px;color:var(--dark);cursor:pointer;transition:background .12s;text-decoration:none}
+.user-dropdown a:hover{background:var(--gray-bg)}
+.role-badge{padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.role-usuario{background:#e8f3fd;color:var(--blue-dark)}
+.role-tecnico{background:#e3f2e3;color:#107c10}
+.role-admin{background:#ffe8ec;color:#d13438}
+#role-bar{padding:6px 24px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px}
+#role-bar.bar-usuario{background:#e8f3fd;color:var(--blue-dark)}
+#role-bar.bar-tecnico{background:#e3f2e3;color:#107c10}
+#role-bar.bar-admin{background:#d13438;color:white}
+.tec-ticket-row{display:grid;grid-template-columns:110px 1fr 110px 100px 110px 130px 80px;gap:8px;padding:12px 16px;border-bottom:1px solid var(--gray-mid);align-items:center;cursor:pointer;transition:background .12s;font-size:13px}
+.tec-ticket-row:hover{background:#f9f8f7}
+.agent-assign-btn{background:none;border:1px solid var(--blue);color:var(--blue);padding:3px 10px;border-radius:10px;font-size:11px;cursor:pointer;font-family:var(--font);transition:all .15s;white-space:nowrap}
+.agent-assign-btn:hover{background:var(--blue);color:white}
+.admin-user-row{display:grid;grid-template-columns:1fr 180px 120px 100px;gap:8px;padding:12px 16px;border-bottom:1px solid var(--gray-mid);align-items:center;font-size:13px}
+.admin-user-row:last-child{border-bottom:none}
+.chart-bar-wrap{display:flex;align-items:center;gap:10px;font-size:12px}
+.chart-bar-label{min-width:100px;color:var(--gray-text);text-align:right}
+.chart-bar-track{flex:1;height:16px;background:var(--gray-mid);border-radius:8px;overflow:hidden}
+.chart-bar-fill{height:100%;border-radius:8px;transition:width .6s ease}
+.chart-bar-val{min-width:24px;font-weight:700;color:var(--dark)}
+.admin-ticket-row{display:grid;grid-template-columns:110px 1fr 120px 110px 80px;gap:8px;padding:12px 16px;border-bottom:1px solid var(--gray-mid);align-items:center;font-size:13px;cursor:pointer;transition:background .12s}
+.admin-ticket-row:hover{background:#f9f8f7}
+
+/* Tecnico ticket detail */
+.tec-action-bar{background:var(--gray-bg);border-top:1px solid var(--gray-mid);padding:14px 20px;display:flex;gap:8px;flex-wrap:wrap}
+.tec-action-bar select{padding:7px 10px;font-size:12px;font-family:var(--font);border:1px solid var(--gray-mid);border-radius:var(--radius);outline:none;cursor:pointer}
+.tec-action-bar select:focus{border-color:var(--blue)}
+
+@media(max-width:900px){
+  .tec-ticket-row{grid-template-columns:100px 1fr 90px 80px}
+  .tec-ticket-row .col-agent,.tec-ticket-row .col-product{display:none}
+  .admin-user-row{grid-template-columns:1fr 100px 80px}
+  .admin-user-row .col-email{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- OVERLAY / MODALS -->
+<div id="overlay" onclick="closeModal(event)">
+
+  <!-- CHAT MODAL -->
+  <div id="modal-chat" class="modal" style="max-width:440px;padding:0" onclick="stopProp(event)">
+    <div class="modal-header">
+      <h2>💬 Chat en vivo – Soporte Microsoft</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="chat-window">
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg bot"><div class="msg-from">Asistente Microsoft</div>Hola, soy el asistente virtual de Microsoft. ¿En qué puedo ayudarte hoy?</div>
+      </div>
+      <div class="quick-replies" id="quickReplies">
+        <button class="qr" onclick="sendQuick('Necesito activar Windows')">Activar Windows</button>
+        <button class="qr" onclick="sendQuick('Problemas con mi cuenta')">Mi cuenta</button>
+        <button class="qr" onclick="sendQuick('Error en Microsoft 365')">Microsoft 365</button>
+        <button class="qr" onclick="sendQuick('Hablar con agente humano')">Agente humano</button>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Escribe tu mensaje…" onkeydown="if(event.key==='Enter')sendChat()"/>
+        <button class="chat-send" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TICKET MODAL -->
+  <div id="modal-ticket" class="modal" onclick="stopProp(event)">
+    <div class="modal-header">
+      <h2>🎫 Abrir ticket de soporte</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div id="ticketForm" class="modal-body">
+      <p>Completa el formulario y un agente te responderá en menos de 24 horas.</p>
+      <div class="form-group"><label>Nombre completo *</label><input type="text" id="t-name" placeholder="Tu nombre"/></div>
+      <div class="form-group"><label>Correo electrónico *</label><input type="email" id="t-email" placeholder="correo@ejemplo.com"/></div>
+      <div class="form-group"><label>Producto afectado *</label>
+        <select id="t-product"><option value="">Selecciona un producto…</option>
+          <option>Windows 11</option><option>Microsoft 365</option><option>Xbox</option>
+          <option>Teams</option><option>OneDrive</option><option>Outlook</option>
+          <option>Edge</option><option>Surface</option><option>Azure</option><option>Otro</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Prioridad</label>
+        <select id="t-priority"><option>Normal</option><option>Alta</option><option>Urgente</option></select>
+      </div>
+      <div class="form-group"><label>Describe el problema *</label>
+        <textarea id="t-desc" placeholder="Explica el problema con el mayor detalle posible…"></textarea>
+      </div>
+      <button class="btn-primary" onclick="submitTicket()">Enviar ticket</button>
+    </div>
+    <div id="ticketSuccess" class="success-msg">
+      <div class="check">✅</div>
+      <h3>¡Ticket creado exitosamente!</h3>
+      <p>Tu número de caso es <strong id="ticketNum"></strong>.<br/>Recibirás una respuesta en tu correo en menos de 24 horas.</p>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+        <button class="btn-primary" style="width:auto;padding:10px 20px" onclick="closeAllModals();showPage('tickets')">Ver mis tickets</button>
+        <button class="btn-secondary" style="width:auto;padding:10px 20px;margin-top:0" onclick="closeAllModals()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALL MODAL -->
+  <div id="modal-call" class="modal" onclick="stopProp(event)">
+    <div class="modal-header">
+      <h2>📞 Solicitar llamada</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div id="callForm" class="modal-body">
+      <p>Te llamaremos al número que indiques. Tiempo de espera estimado: <strong>15–30 min</strong>.</p>
+      <div class="form-group"><label>Nombre *</label><input type="text" id="c-name" placeholder="Tu nombre"/></div>
+      <div class="form-group"><label>Teléfono *</label><input type="tel" id="c-phone" placeholder="+52 55 0000 0000"/></div>
+      <div class="form-group"><label>Horario preferido</label>
+        <select id="c-time"><option>Lo antes posible</option><option>Mañana (9:00–12:00)</option><option>Tarde (12:00–17:00)</option><option>Noche (17:00–20:00)</option></select>
+      </div>
+      <div class="form-group"><label>Motivo</label>
+        <select id="c-reason"><option>Soporte técnico</option><option>Facturación</option><option>Activación de producto</option><option>Recuperación de cuenta</option><option>Otro</option></select>
+      </div>
+      <button class="btn-primary" onclick="submitCall()">Solicitar llamada</button>
+    </div>
+    <div id="callSuccess" class="success-msg">
+      <div class="check">📞</div>
+      <h3>¡Llamada agendada!</h3>
+      <p>Un agente te contactará al número indicado.<br/>Tu folio es <strong id="callFolio"></strong>.</p>
+      <button class="btn-secondary" style="max-width:200px;margin:16px auto 0" onclick="closeAllModals()">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- SIGNIN MODAL -->
+  <div id="modal-signin" class="modal" onclick="stopProp(event)" style="max-width:460px">
+    <div class="modal-header">
+      <h2>Iniciar sesion en Microsoft</h2>
+      <button class="modal-close" onclick="closeAllModals()">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div style="text-align:center;margin-bottom:20px">
+        <div class="ms-logo" style="justify-content:center;margin-bottom:8px">
+          <span class="sq1"></span><span class="sq2"></span><span class="sq3"></span><span class="sq4"></span>
+        </div>
+        <p style="font-size:13px;color:var(--gray-text)">Selecciona un perfil demo o ingresa tus credenciales</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px">
+        <p style="font-size:11px;font-weight:600;color:var(--gray-text);text-transform:uppercase;letter-spacing:.5px">Acceso rapido</p>
+        <button class="demo-account-btn" onclick="loginAs('usuario')">
+          <span class="demo-avatar" style="background:#e8f3fd">&#x1F464;</span>
+          <span class="demo-info"><strong>Carlos Ramirez</strong><span>Usuario &middot; carlos@example.com</span></span>
+          <span class="demo-arrow">&#x2192;</span>
+        </button>
+        <button class="demo-account-btn" onclick="loginAs('tecnico')">
+          <span class="demo-avatar" style="background:#e3f2e3">&#x1F6E0;</span>
+          <span class="demo-info"><strong>Ana Gonzalez</strong><span>Tecnico &middot; ana.tech@microsoft.com</span></span>
+          <span class="demo-arrow">&#x2192;</span>
+        </button>
+        <button class="demo-account-btn" onclick="loginAs('admin')">
+          <span class="demo-avatar" style="background:#ffe8ec">&#x1F451;</span>
+          <span class="demo-info"><strong>Roberto Silva</strong><span>Administrador &middot; admin@microsoft.com</span></span>
+          <span class="demo-arrow">&#x2192;</span>
+        </button>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <div style="flex:1;height:1px;background:var(--gray-mid)"></div>
+        <span style="font-size:11px;color:var(--gray-text)">o ingresa manualmente</span>
+        <div style="flex:1;height:1px;background:var(--gray-mid)"></div>
+      </div>
+      <div class="form-group"><label>Correo</label><input type="text" id="si-email" placeholder="nombre@ejemplo.com"/></div>
+      <div class="form-group"><label>Contrasena</label><input type="password" id="si-pass" placeholder="Contrasena"/></div>
+      <div class="form-group"><label>Rol</label>
+        <select id="si-role">
+          <option value="usuario">Usuario</option>
+          <option value="tecnico">Tecnico de soporte</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="submitSignin()">Iniciar sesion</button>
+      <button class="btn-secondary" onclick="showToast('Redirigiendo a recuperacion de contrasena...')">Olvide mi contrasena</button>
+    </div>
+  </div>
+
+  <!-- ARTICLE MODAL -->
+  <div id="modal-article" class="modal" onclick="stopProp(event)">
+    <div class="modal-header">
+      <h2 id="articleTitle">Artículo</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="article-content" id="articleContent"></div>
+    <div class="article-feedback">
+      <span>¿Te fue útil este artículo?</span>
+      <button class="fb-btn" onclick="showToast('¡Gracias por tu opinión! 👍')">👍 Sí</button>
+      <button class="fb-btn" onclick="showToast('Gracias. Mejoraremos el artículo.')">👎 No</button>
+    </div>
+  </div>
+
+  <!-- TICKET DETAIL MODAL -->
+  <div id="modal-ticket-detail" class="modal" onclick="stopProp(event)">
+    <div class="modal-header">
+      <h2 id="tdTitle">Detalle del ticket</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="ticket-detail-body" id="tdBody"></div>
+  </div>
+
+</div><!-- /overlay -->
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="header-top">
+    <div class="ms-logo">
+      <span class="sq1"></span><span class="sq2"></span><span class="sq3"></span><span class="sq4"></span>
+    </div>
+    <span class="ms-logo-text">Microsoft</span>
+    <nav>
+      <a onclick="showPage('home')" id="nav-home" class="active">Inicio</a>
+      <a onclick="showPage('status')" id="nav-status">Estado</a>
+      <a onclick="showPage('products')" id="nav-products">Productos</a>
+      <a onclick="showPage('tickets')" id="nav-tickets">Mis Tickets <span class="ticket-badge" id="ticketBadge" style="display:none">0</span></a>
+      <a onclick="showPage('tecnico')" id="nav-tecnico" style="display:none">Panel Tecnico</a>
+      <a onclick="showPage('admin')" id="nav-admin" style="display:none">Administracion</a>
+      <div id="user-menu" style="display:none;position:relative">
+        <button class="user-menu-btn" onclick="toggleUserMenu()">
+          <span id="user-avatar" class="user-avatar-sm">&#x1F464;</span>
+          <span id="user-name-nav">Usuario</span>
+          <span style="font-size:9px;margin-left:2px">&#x25BE;</span>
+        </button>
+        <div id="user-dropdown" class="user-dropdown" style="display:none">
+          <div class="user-dropdown-header">
+            <span id="dd-name" style="font-weight:600;font-size:13px"></span>
+            <span id="dd-role-badge" class="role-badge"></span>
+          </div>
+          <div class="user-dropdown-divider"></div>
+          <a onclick="logout()" style="color:var(--red)">Cerrar sesion</a>
+        </div>
+      </div>
+      <a onclick="openModal('modal-signin')" class="btn-signin" id="btn-signin-nav">Iniciar sesion</a>
+    </nav>
+  </div>
+  <!-- Role bar -->
+  <div id="role-bar" style="display:none"></div>
+  <div class="header-sub">
+    <span class="section-title">Centro de Ayuda</span>
+    <div class="breadcrumb" id="breadcrumb">
+      <a onclick="showPage('home')">Inicio</a>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════ HOME PAGE ══════════ -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <h1>¿Cómo podemos <strong>ayudarte hoy</strong>?</h1>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Buscar artículos, temas o productos…" onkeydown="if(event.key==='Enter')runSearch()"/>
+      <button onclick="runSearch()">🔍</button>
+    </div>
+    <div class="search-tags">
+      <a onclick="searchFor('Activar Windows')">Activar Windows</a>
+      <a onclick="searchFor('Microsoft 365')">Problemas con Microsoft 365</a>
+      <a onclick="searchFor('contraseña')">Restablecer contraseña</a>
+      <a onclick="searchFor('Xbox Game Pass')">Xbox Game Pass</a>
+      <a onclick="searchFor('Teams')">Teams no abre</a>
+    </div>
+  </section>
+  <div class="container">
+    <div class="status-banner">
+      <div class="status-dot"></div>
+      <div><strong>Todos los servicios operativos.</strong> No hay incidentes activos.
+        <a href="#" style="color:var(--blue)" onclick="showPage('status');return false"> Ver estado del servicio →</a>
+      </div>
+    </div>
+    <div class="section-header">
+      <h2>Soporte por producto</h2>
+      <a onclick="showPage('products')">Ver todos →</a>
+    </div>
+    <div class="products-grid">
+      <div class="product-card" onclick="showProduct('windows')"><div class="product-icon" style="background:#e8f3fd">🪟</div><span>Windows 11</span></div>
+      <div class="product-card" onclick="showProduct('office')"><div class="product-icon" style="background:#e8f3fd">📋</div><span>Microsoft 365</span></div>
+      <div class="product-card" onclick="showProduct('xbox')"><div class="product-icon" style="background:#e3f2e3">🎮</div><span>Xbox</span></div>
+      <div class="product-card" onclick="showProduct('excel')"><div class="product-icon" style="background:#fff4e0">📊</div><span>Excel</span></div>
+      <div class="product-card" onclick="showProduct('teams')"><div class="product-icon" style="background:#e8f3fd">💬</div><span>Teams</span></div>
+      <div class="product-card" onclick="showProduct('edge')"><div class="product-icon" style="background:#fff0f0">🌐</div><span>Edge</span></div>
+      <div class="product-card" onclick="showProduct('onedrive')"><div class="product-icon" style="background:#f3e8fd">☁️</div><span>OneDrive</span></div>
+      <div class="product-card" onclick="showProduct('azure')"><div class="product-icon" style="background:#e8f3fd">🔵</div><span>Azure</span></div>
+      <div class="product-card" onclick="showProduct('outlook')"><div class="product-icon" style="background:#fff4e0">✉️</div><span>Outlook</span></div>
+      <div class="product-card" onclick="showProduct('word')"><div class="product-icon" style="background:#e3f2e3">📝</div><span>Word</span></div>
+      <div class="product-card" onclick="showProduct('surface')"><div class="product-icon" style="background:#f0f0f0">💻</div><span>Surface</span></div>
+      <div class="product-card" onclick="showProduct('intune')"><div class="product-icon" style="background:#ffe8ec">🛡️</div><span>Intune</span></div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="section-header"><h2>Artículos destacados</h2><a onclick="showPage('products')">Ver todos →</a></div>
+        <div class="articles-list">
+          <div class="article-item" onclick="openArticle('win-update')"><div class="article-icon" style="background:#e8f3fd">🪟</div><div class="article-body"><h3>Actualizar a Windows 11: requisitos y pasos</h3><p>Verifica compatibilidad y sigue la guía sin perder datos.</p><div class="article-meta"><span class="tag">Windows</span><span>Hace 2 días</span></div></div></div>
+          <div class="article-item" onclick="openArticle('outlook-access')"><div class="article-icon" style="background:#fff4e0">✉️</div><div class="article-body"><h3>No puedo acceder a mi cuenta de Outlook</h3><p>Recupera el acceso con verificación en dos pasos.</p><div class="article-meta"><span class="tag">Outlook</span><span>Hace 5 días</span></div></div></div>
+          <div class="article-item" onclick="openArticle('teams-audio')"><div class="article-icon" style="background:#e8f3fd">💬</div><div class="article-body"><h3>Teams: solucionar problemas de audio y video</h3><p>Diagnostica y corrige micrófonos, cámaras y altavoces.</p><div class="article-meta"><span class="tag">Teams</span><span>Hace 1 semana</span></div></div></div>
+          <div class="article-item" onclick="openArticle('xbox-pass')"><div class="article-icon" style="background:#e3f2e3">🎮</div><div class="article-body"><h3>Xbox Game Pass: activar y administrar suscripción</h3><p>Suscríbete, cambia de plan o cancela Game Pass Ultimate.</p><div class="article-meta"><span class="tag">Xbox</span><span>Hace 3 días</span></div></div></div>
+          <div class="article-item" onclick="openArticle('onedrive-space')"><div class="article-icon" style="background:#f3e8fd">☁️</div><div class="article-body"><h3>Liberar espacio en OneDrive y sincronizar archivos</h3><p>Gestiona almacenamiento y configura sincronización selectiva.</p><div class="article-meta"><span class="tag">OneDrive</span><span>Hace 4 días</span></div></div></div>
+        </div>
+      </div>
+      <aside class="sidebar">
+        <div class="sidebar-card">
+          <div class="sidebar-card-header">Recursos rápidos</div>
+          <ul class="sidebar-list">
+            <li><a onclick="openArticle('reset-pass')">🔑 Recuperar contraseña</a></li>
+            <li><a onclick="showPage('status')">🔄 Estado de servicio</a></li>
+            <li><a onclick="openArticle('download-office')">📦 Descargar Office</a></li>
+            <li><a onclick="openArticle('account-security')">🛡️ Seguridad de cuenta</a></li>
+            <li><a onclick="showPage('tickets')">🎫 Ver mis tickets</a></li>
+            <li><a onclick="showToast('Abriendo métodos de pago…')">💳 Métodos de pago</a></li>
+          </ul>
+        </div>
+        <div class="contact-card">
+          <h3>¿No encuentras lo que buscas?</h3>
+          <p>Nuestro equipo está disponible para ayudarte en tiempo real.</p>
+          <div class="contact-btns">
+            <button class="btn-contact" onclick="openModal('modal-chat')">💬 Chat en vivo</button>
+            <button class="btn-contact" onclick="openModal('modal-call')">📞 Solicitar llamada</button>
+            <button class="btn-contact-outline" onclick="openModal('modal-ticket')">🎫 Abrir ticket</button>
+          </div>
+        </div>
+        <div class="sidebar-card">
+          <div class="sidebar-card-header">Comunidad Microsoft</div>
+          <ul class="sidebar-list">
+            <li><a onclick="showToast('Abriendo foros…')">👥 Foros de soporte</a></li>
+            <li><a onclick="showToast('Abriendo documentación…')">📚 Documentación técnica</a></li>
+            <li><a onclick="showToast('Abriendo Microsoft Learn…')">🎓 Microsoft Learn</a></li>
+            <li><a onclick="showToast('Abriendo videos…')">📺 Videos de ayuda</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+    <div class="section-header"><h2>Explorar por tema</h2></div>
+    <div class="topics-grid">
+      <div class="topic-card"><h3>🔐 Cuenta y seguridad</h3><ul>
+        <li><a onclick="openArticle('reset-pass')">Cambiar contraseña</a></li>
+        <li><a onclick="openArticle('account-security')">Autenticación dos pasos</a></li>
+        <li><a onclick="openArticle('outlook-access')">Recuperar cuenta bloqueada</a></li>
+        <li><a onclick="showToast('Abriendo privacidad…')">Privacidad y datos</a></li>
+      </ul></div>
+      <div class="topic-card"><h3>💻 Windows</h3><ul>
+        <li><a onclick="openArticle('win-update')">Actualizaciones de Windows</a></li>
+        <li><a onclick="openArticle('win-repair')">Reparar inicio de Windows</a></li>
+        <li><a onclick="showToast('Abriendo drivers…')">Drivers y dispositivos</a></li>
+        <li><a onclick="showToast('Abriendo modo seguro…')">Modo seguro</a></li>
+      </ul></div>
+      <div class="topic-card"><h3>📋 Microsoft 365</h3><ul>
+        <li><a onclick="openArticle('download-office')">Instalar aplicaciones</a></li>
+        <li><a onclick="openArticle('activate-office')">Activar licencia</a></li>
+        <li><a onclick="showToast('Abriendo planes y precios…')">Planes y precios</a></li>
+        <li><a onclick="showToast('Abriendo compartir…')">Compartir suscripción</a></li>
+      </ul></div>
+      <div class="topic-card"><h3>💳 Facturación</h3><ul>
+        <li><a onclick="showToast('Abriendo historial…')">Historial de pagos</a></li>
+        <li><a onclick="showToast('Abriendo métodos…')">Actualizar tarjeta</a></li>
+        <li><a onclick="showToast('Abriendo cancelación…')">Cancelar suscripción</a></li>
+        <li><a onclick="showToast('Abriendo reembolso…')">Obtener reembolso</a></li>
+      </ul></div>
+      <div class="topic-card"><h3>🌐 Edge y navegación</h3><ul>
+        <li><a onclick="showToast('Importar favoritos…')">Importar favoritos</a></li>
+        <li><a onclick="showToast('Extensiones…')">Extensiones</a></li>
+        <li><a onclick="showToast('Restablecer Edge…')">Restablecer Edge</a></li>
+        <li><a onclick="showToast('Modo IE…')">Modo IE</a></li>
+      </ul></div>
+      <div class="topic-card"><h3>🎮 Xbox y juegos</h3><ul>
+        <li><a onclick="openArticle('xbox-pass')">Activar Game Pass</a></li>
+        <li><a onclick="showToast('Reembolso juegos…')">Reembolso de juegos</a></li>
+        <li><a onclick="showToast('Configurar control…')">Configurar control</a></li>
+        <li><a onclick="showToast('Privacidad familiar…')">Privacidad familiar</a></li>
+      </ul></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PRODUCTS PAGE ══════════ -->
+<div id="page-products" class="page">
+  <div class="container">
+    <div class="section-header" style="margin-top:0"><h2>Todos los productos</h2><a onclick="showPage('home')">← Inicio</a></div>
+    <div class="products-grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
+      <div class="product-card" onclick="showProduct('windows')"><div class="product-icon" style="background:#e8f3fd">🪟</div><span>Windows 11</span></div>
+      <div class="product-card" onclick="showProduct('office')"><div class="product-icon" style="background:#e8f3fd">📋</div><span>Microsoft 365</span></div>
+      <div class="product-card" onclick="showProduct('xbox')"><div class="product-icon" style="background:#e3f2e3">🎮</div><span>Xbox</span></div>
+      <div class="product-card" onclick="showProduct('excel')"><div class="product-icon" style="background:#fff4e0">📊</div><span>Excel</span></div>
+      <div class="product-card" onclick="showProduct('teams')"><div class="product-icon" style="background:#e8f3fd">💬</div><span>Teams</span></div>
+      <div class="product-card" onclick="showProduct('edge')"><div class="product-icon" style="background:#fff0f0">🌐</div><span>Edge</span></div>
+      <div class="product-card" onclick="showProduct('onedrive')"><div class="product-icon" style="background:#f3e8fd">☁️</div><span>OneDrive</span></div>
+      <div class="product-card" onclick="showProduct('azure')"><div class="product-icon" style="background:#e8f3fd">🔵</div><span>Azure</span></div>
+      <div class="product-card" onclick="showProduct('outlook')"><div class="product-icon" style="background:#fff4e0">✉️</div><span>Outlook</span></div>
+      <div class="product-card" onclick="showProduct('word')"><div class="product-icon" style="background:#e3f2e3">📝</div><span>Word</span></div>
+      <div class="product-card" onclick="showProduct('surface')"><div class="product-icon" style="background:#f0f0f0">💻</div><span>Surface</span></div>
+      <div class="product-card" onclick="showProduct('intune')"><div class="product-icon" style="background:#ffe8ec">🛡️</div><span>Intune</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PRODUCT DETAIL PAGE ══════════ -->
+<div id="page-product-detail" class="page">
+  <div id="productHeader" class="product-page-header"></div>
+  <div class="container">
+    <div class="tabs" id="productTabs"></div>
+    <div id="productTabContent"></div>
+  </div>
+</div>
+
+<!-- ══════════ STATUS PAGE ══════════ -->
+<div id="page-status" class="page">
+  <div class="container">
+    <div class="section-header" style="margin-top:0"><h2>Estado de Servicios Microsoft</h2><a onclick="showPage('home')">← Inicio</a></div>
+    <div class="status-banner"><div class="status-dot"></div><strong>Todos los servicios operativos</strong> — Última actualización: hace 5 minutos</div>
+    <div class="service-status-grid">
+      <div class="service-item"><div class="status-indicator status-ok"></div><div><div class="svc-name">Microsoft 365</div><div class="svc-status">Operativo</div></div></div>
+      <div class="service-item"><div class="status-indicator status-ok"></div><div><div class="svc-name">Teams</div><div class="svc-status">Operativo</div></div></div>
+      <div class="service-item"><div class="status-indicator status-ok"></div><div><div class="svc-name">OneDrive</div><div class="svc-status">Operativo</div></div></div>
+      <div class="service-item"><div class="status-indicator status-warn"></div><div><div class="svc-name">Exchange Online</div><div class="svc-status">Degradación parcial</div></div></div>
+      <div class="service-item"><div class="status-indicator status-ok"></div><div><div class="svc-name">SharePoint Online</div><div class="svc-status">Operativo</div></div></div>
+      <div class="service-item"><div class="status-indicator status-ok"></div><div><div class="svc-name">Azure AD</div><div class="svc-status">Operativo</div></div></div>
+      <div class="service-item"><div class="status-indicator status-ok"></div><div><div class="svc-name">Xbox Live</div><div class="svc-status">Operativo</div></div></div>
+      <div class="service-item"><div class="status-indicator status-ok"></div><div><div class="svc-name">Microsoft Store</div><div class="svc-status">Operativo</div></div></div>
+      <div class="service-item"><div class="status-indicator status-ok"></div><div><div class="svc-name">Outlook.com</div><div class="svc-status">Operativo</div></div></div>
+      <div class="service-item"><div class="status-indicator status-ok"></div><div><div class="svc-name">Azure Portal</div><div class="svc-status">Operativo</div></div></div>
+      <div class="service-item"><div class="status-indicator status-ok"></div><div><div class="svc-name">Power BI</div><div class="svc-status">Operativo</div></div></div>
+      <div class="service-item"><div class="status-indicator status-ok"></div><div><div class="svc-name">Intune</div><div class="svc-status">Operativo</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TICKETS PAGE ══════════ -->
+<div id="page-tickets" class="page">
+  <div class="container">
+    <div class="section-header" style="margin-top:0">
+      <h2>🎫 Mis Tickets de Soporte</h2>
+      <a onclick="showPage('home')">← Inicio</a>
+    </div>
+
+    <!-- Stats -->
+    <div class="tickets-stats" id="ticketsStats"></div>
+
+    <!-- Toolbar -->
+    <div class="tickets-toolbar">
+      <input class="search-tickets" type="text" placeholder="🔍 Buscar ticket por número, producto o descripción…" oninput="filterTickets()" id="ticketSearch"/>
+      <select onchange="filterTickets()" id="filterStatus">
+        <option value="">Todos los estados</option>
+        <option value="Abierto">Abierto</option>
+        <option value="En proceso">En proceso</option>
+        <option value="Esperando respuesta">Esperando respuesta</option>
+        <option value="Cerrado">Cerrado</option>
+      </select>
+      <select onchange="filterTickets()" id="filterPriority">
+        <option value="">Todas las prioridades</option>
+        <option value="Normal">Normal</option>
+        <option value="Alta">Alta</option>
+        <option value="Urgente">Urgente</option>
+      </select>
+      <button class="btn-new" onclick="openModal('modal-ticket')">＋ Nuevo ticket</button>
+    </div>
+
+    <!-- Table -->
+    <div class="tickets-table" id="ticketsTableWrap">
+      <div class="tickets-table-header">
+        <div>Número</div>
+        <div>Asunto</div>
+        <div>Producto</div>
+        <div class="col-date">Fecha</div>
+        <div class="col-priority">Prioridad</div>
+        <div>Estado</div>
+      </div>
+      <div id="ticketsTableBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SEARCH PAGE ══════════ -->
+<div id="page-search" class="page">
+  <div class="container">
+    <div class="section-header" style="margin-top:0"><h2 id="searchTitle">Resultados</h2><a onclick="showPage('home')">← Inicio</a></div>
+    <div id="searchResultsContainer" class="search-results"></div>
+  </div>
+</div>
+
+<!-- ======== TECNICO PAGE ======== -->
+<div id="page-tecnico" class="page">
+  <div class="container">
+    <div class="section-header" style="margin-top:0">
+      <h2>&#x1F6E0; Panel del Tecnico de Soporte</h2>
+      <a onclick="showPage('home')">&#x2190; Inicio</a>
+    </div>
+    <div id="tecnico-stats" class="tickets-stats" style="margin-bottom:24px"></div>
+    <!-- Quick actions -->
+    <div style="display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap">
+      <button class="btn-primary" style="width:auto;padding:9px 18px" onclick="showToast('Solo el usuario puede crear tickets de soporte.')">&#x1F4CB; Ver cola de tickets</button>
+      <button class="btn-secondary" style="width:auto;padding:9px 18px;margin-top:0" onclick="showToast('Exportando reporte...')">&#x1F4CA; Exportar reporte</button>
+      <button class="btn-secondary" style="width:auto;padding:9px 18px;margin-top:0" onclick="showToast('Abriendo cola de prioridad...')">&#x1F525; Cola urgente</button>
+    </div>
+    <div style="background:white;border:1px solid var(--gray-mid);border-radius:var(--radius);overflow:hidden;margin-bottom:24px">
+      <div style="padding:14px 16px;background:var(--gray-bg);border-bottom:1px solid var(--gray-mid);display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:13px;font-weight:600">Todos los tickets del sistema</span>
+        <div style="display:flex;gap:8px">
+          <select id="tec-filter-status" onchange="renderTecnicoTickets()" style="padding:6px 10px;font-size:12px;border:1px solid var(--gray-mid);border-radius:var(--radius);font-family:var(--font);outline:none">
+            <option value="">Todos</option>
+            <option value="Abierto">Abiertos</option>
+            <option value="En proceso">En proceso</option>
+            <option value="Esperando respuesta">Esperando</option>
+            <option value="Cerrado">Cerrados</option>
+          </select>
+          <select id="tec-filter-priority" onchange="renderTecnicoTickets()" style="padding:6px 10px;font-size:12px;border:1px solid var(--gray-mid);border-radius:var(--radius);font-family:var(--font);outline:none">
+            <option value="">Prioridad</option>
+            <option value="Urgente">Urgente</option>
+            <option value="Alta">Alta</option>
+            <option value="Normal">Normal</option>
+          </select>
+        </div>
+      </div>
+      <div class="tickets-table-header" style="grid-template-columns:110px 1fr 110px 100px 110px 130px 80px">
+        <div>Numero</div><div>Asunto</div><div>Cliente</div><div>Producto</div><div class="col-priority">Prioridad</div><div>Agente</div><div>Estado</div>
+      </div>
+      <div id="tecnico-table-body"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== ADMIN PAGE ======== -->
+<div id="page-admin" class="page">
+  <div class="container">
+    <div class="section-header" style="margin-top:0">
+      <h2>&#x1F451; Panel de Administracion</h2>
+      <a onclick="showPage('home')">&#x2190; Inicio</a>
+    </div>
+    <!-- KPI cards -->
+    <div id="admin-kpi" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:28px"></div>
+    <!-- Tabs -->
+    <div class="tabs" id="admin-tabs">
+      <div class="tab active" onclick="switchAdminTab(event,'admin-users')">&#x1F465; Usuarios</div>
+      <div class="tab" onclick="switchAdminTab(event,'admin-tickets')">&#x1F3AB; Todos los tickets</div>
+      <div class="tab" onclick="switchAdminTab(event,'admin-reports')">&#x1F4CA; Reportes</div>
+      <div class="tab" onclick="switchAdminTab(event,'admin-config')">&#x2699; Configuracion</div>
+    </div>
+    <!-- Users tab -->
+    <div id="admin-users" class="tab-content active">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <span style="font-size:14px;font-weight:600">Gestion de usuarios</span>
+        <button class="btn-primary" style="width:auto;padding:8px 16px" onclick="openAddUserModal()">&#x2B; Nuevo usuario</button>
+      </div>
+      <div style="background:white;border:1px solid var(--gray-mid);border-radius:var(--radius);overflow:hidden">
+        <div style="display:grid;grid-template-columns:1fr 180px 120px 100px;gap:8px;padding:12px 16px;background:var(--gray-bg);border-bottom:1px solid var(--gray-mid);font-size:11px;font-weight:600;color:var(--gray-text);text-transform:uppercase;letter-spacing:.5px">
+          <div>Usuario</div><div>Correo</div><div>Rol</div><div>Acciones</div>
+        </div>
+        <div id="admin-users-body"></div>
+      </div>
+    </div>
+    <!-- Tickets tab -->
+    <div id="admin-tickets" class="tab-content">
+      <div style="background:white;border:1px solid var(--gray-mid);border-radius:var(--radius);overflow:hidden">
+        <div class="tickets-table-header" style="grid-template-columns:110px 1fr 120px 110px 80px">
+          <div>Numero</div><div>Descripcion</div><div>Producto</div><div>Estado</div><div>Prioridad</div>
+        </div>
+        <div id="admin-tickets-body"></div>
+      </div>
+    </div>
+    <!-- Reports tab -->
+    <div id="admin-reports" class="tab-content">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div style="background:white;border:1px solid var(--gray-mid);border-radius:var(--radius);padding:20px">
+          <h4 style="font-size:13px;font-weight:600;margin-bottom:16px">Tickets por estado</h4>
+          <div id="chart-status" style="display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+        <div style="background:white;border:1px solid var(--gray-mid);border-radius:var(--radius);padding:20px">
+          <h4 style="font-size:13px;font-weight:600;margin-bottom:16px">Tickets por producto</h4>
+          <div id="chart-product" style="display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+      </div>
+      <div style="background:white;border:1px solid var(--gray-mid);border-radius:var(--radius);padding:20px;margin-top:20px">
+        <h4 style="font-size:13px;font-weight:600;margin-bottom:16px">Metricas de rendimiento</h4>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px" id="perf-metrics"></div>
+      </div>
+    </div>
+    <!-- Config tab -->
+    <div id="admin-config" class="tab-content">
+      <div style="max-width:600px;display:flex;flex-direction:column;gap:16px">
+        <div style="background:white;border:1px solid var(--gray-mid);border-radius:var(--radius);padding:20px">
+          <h4 style="font-size:13px;font-weight:600;margin-bottom:14px">&#x2699; Configuracion del sistema</h4>
+          <div class="form-group"><label>Nombre del sistema</label><input type="text" value="Microsoft Help Center" style="width:100%;padding:9px 12px;font-size:13px;border:1px solid var(--gray-mid);border-radius:var(--radius);outline:none;font-family:var(--font)"/></div>
+          <div class="form-group"><label>Tiempo maximo de respuesta (horas)</label><input type="number" value="24" style="width:100%;padding:9px 12px;font-size:13px;border:1px solid var(--gray-mid);border-radius:var(--radius);outline:none;font-family:var(--font)"/></div>
+          <div class="form-group"><label>Notificaciones por correo</label>
+            <select style="width:100%;padding:9px 12px;font-size:13px;border:1px solid var(--gray-mid);border-radius:var(--radius);outline:none;font-family:var(--font)">
+              <option>Habilitadas</option><option>Deshabilitadas</option>
+            </select>
+          </div>
+          <button class="btn-primary" onclick="showToast('Configuracion guardada correctamente')">Guardar cambios</button>
+        </div>
+        <div style="background:white;border:1px solid var(--gray-mid);border-radius:var(--radius);padding:20px">
+          <h4 style="font-size:13px;font-weight:600;margin-bottom:14px">&#x1F5D1; Mantenimiento</h4>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <button class="btn-secondary" style="margin-top:0;text-align:left" onclick="showToast('Generando respaldo de base de datos...')">&#x1F4BE; Respaldar base de datos</button>
+            <button class="btn-secondary" style="margin-top:0;text-align:left" onclick="showToast('Limpiando tickets cerrados hace mas de 90 dias...')">&#x1F9F9; Limpiar tickets antiguos</button>
+            <button class="btn-secondary" style="margin-top:0;text-align:left;color:var(--red);border-color:var(--red)" onclick="showToast('Accion restringida: requiere confirmacion adicional.')">&#x26A0; Reiniciar sistema</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add User Modal -->
+<div id="modal-add-user" class="modal" onclick="stopProp(event)" style="max-width:420px">
+  <div class="modal-header">
+    <h2>&#x2B; Nuevo usuario</h2>
+    <button class="modal-close" onclick="closeAllModals()">&#x2715;</button>
+  </div>
+  <div class="modal-body">
+    <div class="form-group"><label>Nombre completo *</label><input type="text" id="nu-name" placeholder="Nombre del usuario"/></div>
+    <div class="form-group"><label>Correo electronico *</label><input type="email" id="nu-email" placeholder="correo@ejemplo.com"/></div>
+    <div class="form-group"><label>Rol *</label>
+      <select id="nu-role">
+        <option value="usuario">Usuario</option>
+        <option value="tecnico">Tecnico de soporte</option>
+        <option value="admin">Administrador</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="addUser()">Crear usuario</button>
+    <button class="btn-secondary" onclick="closeAllModals()">Cancelar</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-col"><h4>Soporte</h4><ul>
+      <li><a onclick="showPage('home')">Centro de ayuda</a></li>
+      <li><a onclick="showToast('Abriendo comunidad…')">Comunidad</a></li>
+      <li><a onclick="showToast('Abriendo documentación…')">Documentación</a></li>
+      <li><a onclick="showPage('status')">Estado de servicio</a></li>
+      <li><a onclick="showPage('tickets')">Mis tickets</a></li>
+    </ul></div>
+    <div class="footer-col"><h4>Productos</h4><ul>
+      <li><a onclick="showProduct('windows')">Windows</a></li>
+      <li><a onclick="showProduct('office')">Microsoft 365</a></li>
+      <li><a onclick="showProduct('azure')">Azure</a></li>
+      <li><a onclick="showProduct('xbox')">Xbox</a></li>
+    </ul></div>
+    <div class="footer-col"><h4>Empresa</h4><ul>
+      <li><a onclick="showToast('Acerca de Microsoft…')">Acerca de Microsoft</a></li>
+      <li><a onclick="showToast('Carreras…')">Carreras</a></li>
+      <li><a onclick="showToast('Noticias…')">Noticias</a></li>
+    </ul></div>
+    <div class="footer-col"><h4>Desarrolladores</h4><ul>
+      <li><a onclick="showToast('Azure DevOps…')">Azure DevOps</a></li>
+      <li><a onclick="showToast('GitHub…')">GitHub</a></li>
+      <li><a onclick="showToast('Visual Studio…')">Visual Studio</a></li>
+      <li><a onclick="showToast('Microsoft Learn…')">Microsoft Learn</a></li>
+    </ul></div>
+  </div>
+  <div class="footer-bottom">
+    <div class="ms-logo-sm"><span class="sq1"></span><span class="sq2"></span><span class="sq3"></span><span class="sq4"></span></div>
+    <span>© 2026 Microsoft</span>
+    <a onclick="showToast('Privacidad…')">Privacidad</a>
+    <a onclick="showToast('Términos…')">Términos de uso</a>
+    <a onclick="showPage('status')">Estado del servicio</a>
+  </div>
+</footer>
+
+<script>
+// ══════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════
+const ARTICLES = {
+  'win-update':{title:'Actualizar a Windows 11',steps:['Abre <strong>Configuración</strong> (Win + I).','Ve a <strong>Windows Update</strong> y haz clic en "Buscar actualizaciones".','Si aparece "Windows 11 disponible", haz clic en <strong>Descargar e instalar</strong>.','Espera a que descargue (puede tardar 30–60 min según tu conexión).','Tu PC se reiniciará automáticamente para completar la instalación.'],note:'⚠️ Asegúrate de tener al menos 64 GB libres en disco y TPM 2.0 habilitado en BIOS.'},
+  'outlook-access':{title:'Recuperar acceso a Outlook',steps:['Ve a <strong>outlook.com</strong> e intenta iniciar sesión.','Haz clic en <strong>"¿Olvidaste tu contraseña?"</strong>.','Elige el método de verificación: correo alterno, SMS o código de autenticador.','Ingresa el código recibido y crea una nueva contraseña segura.','Si no tienes acceso a ningún método, contacta soporte con tu ticket de identidad.'],note:'💡 Te recomendamos activar la verificación en dos pasos.'},
+  'teams-audio':{title:'Problemas de audio/video en Teams',steps:['Abre Teams → Configuración → <strong>Dispositivos</strong>.','Selecciona el micrófono y altavoz correctos en los menús.','Haz clic en <strong>"Realizar una llamada de prueba"</strong>.','Si no funciona, actualiza los controladores de audio desde Administrador de dispositivos.','Desactiva otros programas que usen el micrófono.'],note:'🔇 Si el problema persiste, desinstala y reinstala Teams.'},
+  'xbox-pass':{title:'Activar Xbox Game Pass',steps:['Ve a <strong>xbox.com/game-pass</strong> e inicia sesión.','Selecciona el plan: <strong>Game Pass Core, PC o Ultimate</strong>.','Ingresa tu método de pago y confirma la suscripción.','En tu Xbox: Inicio → Mis juegos y aplicaciones → <strong>Game Pass</strong>.','En PC: Abre la app <strong>Xbox</strong> e inicia sesión.'],note:'🎮 Con Game Pass Ultimate también accedes al catálogo en la nube.'},
+  'onedrive-space':{title:'Liberar espacio en OneDrive',steps:['Abre <strong>OneDrive</strong> en la barra de tareas.','Ve a Configuración → <strong>Almacenamiento administrado</strong>.','Ordena archivos por tamaño y elimina los innecesarios.','Activa <strong>"Archivos a petición"</strong>.','Vacía la Papelera de OneDrive.'],note:'☁️ Microsoft 365 incluye 1 TB de almacenamiento.'},
+  'reset-pass':{title:'Cambiar o recuperar contraseña',steps:['Ve a <strong>account.microsoft.com</strong> e intenta iniciar sesión.','Haz clic en <strong>"Olvidé mi contraseña"</strong>.','Verifica tu identidad con código SMS, correo alterno o autenticador.','Crea una contraseña nueva (mínimo 8 caracteres).','Inicia sesión con tu nueva contraseña en todos tus dispositivos.'],note:'🔐 Usa una contraseña única que no hayas usado antes.'},
+  'account-security':{title:'Autenticación en dos pasos',steps:['Ve a <strong>account.microsoft.com/security</strong>.','Haz clic en <strong>"Agregar método de seguridad"</strong>.','Elige: <strong>App autenticadora, SMS o correo alterno</strong>.','Descarga <strong>Microsoft Authenticator</strong> desde tu tienda de apps.','Escanea el código QR y confirma con el código generado.'],note:'🛡️ La verificación en dos pasos bloquea el 99.9% de los ataques.'},
+  'download-office':{title:'Descargar Microsoft 365',steps:['Ve a <strong>office.com</strong> e inicia sesión.','Haz clic en <strong>"Instalar aplicaciones"</strong>.','Descarga el instalador y ejecútalo como administrador.','Sigue el asistente (tarda 5–15 minutos).','Abre cualquier app de Office e inicia sesión para activar.'],note:'📦 Puedes instalar Office en hasta 5 dispositivos.'},
+  'activate-office':{title:'Activar licencia de Microsoft 365',steps:['Abre cualquier aplicación de Office.','Haz clic en <strong>"Iniciar sesión"</strong>.','Ingresa el correo asociado a tu suscripción.','Ingresa tu contraseña y acepta los términos.','Verifica en Archivo → <strong>Cuenta</strong>.'],note:'🔑 Si tienes clave de producto, ve a office.com/setup primero.'},
+  'win-repair':{title:'Reparar inicio de Windows',steps:['Reinicia y presiona <strong>F8</strong> antes del logo de Windows.','Selecciona <strong>"Solucionar problemas" → "Opciones avanzadas"</strong>.','Haz clic en <strong>"Reparación de inicio"</strong>.','Si falla, ve a <strong>"Símbolo del sistema"</strong>.','Escribe: <code>sfc /scannow</code> y luego <code>DISM /Online /Cleanup-Image /RestoreHealth</code>.'],note:'💾 Si persiste, considera restaurar el sistema desde un punto anterior.'},
+};
+
+const PRODUCTS = {
+  windows:{name:'Windows 11',icon:'🪟',color:'#e8f3fd',desc:'Sistema operativo de Microsoft.',faqs:[{q:'¿Cómo actualizo a Windows 11?',a:'Ve a Configuración → Windows Update → Buscar actualizaciones. Si tu PC es compatible verás la opción para descargar Windows 11.'},{q:'Mi PC es lenta después de actualizar',a:'Ejecuta el Liberador de espacio en disco. Desactiva programas de inicio innecesarios en el Administrador de tareas → Inicio.'},{q:'¿Cómo activo Windows 11?',a:'Ve a Configuración → Sistema → Activación. Si compraste Windows con tu PC, se activa automáticamente con internet.'},{q:'La pantalla se apaga sola',a:'Ve a Configuración → Sistema → Energía y suspensión. Ajusta el tiempo de apagado.'}]},
+  office:{name:'Microsoft 365',icon:'📋',color:'#e8f3fd',desc:'Suite de productividad con Word, Excel, PowerPoint y más.',faqs:[{q:'¿Cómo instalo Microsoft 365?',a:'Ve a office.com, inicia sesión y haz clic en "Instalar aplicaciones". El instalador tarda ~15 min.'},{q:'Muestra "Sin licencia"',a:'Abre Office → Archivo → Cuenta → "Corregir". Inicia sesión con la cuenta que tiene la suscripción.'},{q:'¿Puedo instalar en varios dispositivos?',a:'Sí. Microsoft 365 Personal: 5 dispositivos simultáneos. Familiar: 6 usuarios × 5 dispositivos.'},{q:'¿Cómo cancelo mi suscripción?',a:'Ve a account.microsoft.com/services → Microsoft 365 → Administrar → Cancelar.'}]},
+  teams:{name:'Teams',icon:'💬',color:'#e8f3fd',desc:'Plataforma de comunicación y colaboración.',faqs:[{q:'Teams no abre',a:'Cierra desde la barra de tareas. Limpia la caché: %appdata%\\Microsoft\\Teams\\Cache. Reinicia.'},{q:'No escucho audio en reunión',a:'Ve a Configuración → Dispositivos. Verifica el altavoz correcto y sube el volumen del sistema.'},{q:'¿Cómo comparto pantalla?',a:'En reunión, haz clic en "Compartir contenido". Elige pantalla completa o ventana específica.'},{q:'Teams ocupa mucha memoria',a:'Desactiva "Arrancar automáticamente" en Configuración → General. Limpia caché periódicamente.'}]},
+  xbox:{name:'Xbox',icon:'🎮',color:'#e3f2e3',desc:'Plataforma de juegos con Game Pass y Xbox Live.',faqs:[{q:'¿Cómo activo Game Pass?',a:'Ve a xbox.com/game-pass, elige tu plan y completa el pago. En consola ve a Mis juegos → Game Pass.'},{q:'No puedo iniciar sesión',a:'Verifica el estado en xbox.com/status. Intenta restablecer tu contraseña de Microsoft.'},{q:'Un juego no descarga',a:'Pausa y reanuda la descarga. Reinicia la consola 10 segundos. Verifica espacio libre.'},{q:'¿Cómo solicito reembolso?',a:'Hasta 14 días desde compra y menos de 2 horas de juego. Ve a account.microsoft.com → busca el pedido.'}]},
+  outlook:{name:'Outlook',icon:'✉️',color:'#fff4e0',desc:'Cliente de correo y calendario.',faqs:[{q:'No puedo acceder a Outlook',a:'Ve a outlook.com → "¿Olvidaste tu contraseña?". Si no tienes métodos de verificación, usa account.live.com/acsr.'},{q:'No recibo correos',a:'Revisa la carpeta Spam. Verifica que no hayas llenado el almacenamiento (50 GB). Revisa filtros en Configuración.'},{q:'¿Cómo configuro en mi teléfono?',a:'Descarga "Microsoft Outlook" desde App Store o Play Store. Ingresa tu correo y contraseña, se configura automáticamente.'},{q:'Mis correos desaparecieron',a:'Revisa Elementos eliminados. Si fue hace menos de 14 días: Elementos eliminados → "Recuperar elementos".'}]},
+  onedrive:{name:'OneDrive',icon:'☁️',color:'#f3e8fd',desc:'Almacenamiento en la nube.',faqs:[{q:'OneDrive no sincroniza',a:'Pausa y reanuda la sincronización. Si persiste, cierra OneDrive, espera 30 s y ábrelo de nuevo.'},{q:'¿Cuánto almacenamiento gratuito tengo?',a:'OneDrive gratuito: 5 GB. Con Microsoft 365: 1 TB por persona.'},{q:'Eliminé un archivo importante',a:'Ve a onedrive.com → Papelera de reciclaje. Los archivos se conservan hasta 30 días.'},{q:'¿Cómo comparto archivos?',a:'Clic derecho en el archivo → OneDrive → Compartir. Ingresa el correo o genera un enlace.'}]},
+  edge:{name:'Edge',icon:'🌐',color:'#fff0f0',desc:'Navegador web moderno basado en Chromium.',faqs:[{q:'Edge va lento',a:'Desactiva precarga en Configuración → Sistema. Borra caché en Configuración → Privacidad.'},{q:'¿Cómo importo favoritos de Chrome?',a:'Configuración → Importar datos del explorador → Google Chrome.'},{q:'Una página no carga',a:'Recarga sin caché: Ctrl+Shift+R. Prueba en modo InPrivate: Ctrl+Shift+N.'},{q:'¿Cómo activo el modo IE?',a:'Configuración → Explorador predeterminado → activar "Permitir modo IE".'}]},
+  excel:{name:'Excel',icon:'📊',color:'#fff4e0',desc:'Hoja de cálculo para análisis de datos.',faqs:[{q:'Excel cerró sin guardar',a:'Ve a Archivo → Información → Administrar libro → "Recuperar libros no guardados".'},{q:'Una fórmula muestra error',a:'#VALUE! = tipo incorrecto. #REF! = referencia inválida. #DIV/0! = división entre cero. #NAME? = función mal escrita.'},{q:'El archivo pesa demasiado',a:'Borra filas/columnas vacías al final. Reduce formatos. Convierte fórmulas innecesarias a valores.'},{q:'¿Cómo protejo con contraseña?',a:'Archivo → Información → Proteger libro → "Cifrar con contraseña". Guarda la contraseña en lugar seguro.'}]},
+  azure:{name:'Azure',icon:'🔵',color:'#e8f3fd',desc:'Plataforma de servicios en la nube empresarial.',faqs:[{q:'¿Cómo creo una cuenta de Azure?',a:'Ve a azure.microsoft.com → "Comenzar gratis". Necesitas tarjeta para verificación (no se cobra). Tienes $200 USD gratis por 30 días.'},{q:'Mi suscripción fue suspendida',a:'Revisa portal.azure.com. Actualiza el método de pago. Si hay deuda, págala en Facturación.'},{q:'¿Cómo reduzco mi factura?',a:'Usa Instancias Reservadas (descuentos hasta 72%). Apaga VMs cuando no las uses. Configura alertas de presupuesto.'},{q:'Una VM no responde',a:'En el portal ve a tu VM → Reiniciar. Si no responde, Detener y volver a iniciar. Abre ticket de soporte.'}]},
+  word:{name:'Word',icon:'📝',color:'#e3f2e3',desc:'Procesador de texto profesional.',faqs:[{q:'Word no abre mis archivos',a:'Clic derecho → "Abrir con" → Word. Si está dañado: Archivo → Abrir → flecha junto a "Abrir" → "Abrir y reparar".'},{q:'¿Cómo reviso ortografía en otro idioma?',a:'Selecciona el texto → Revisar → Idioma → "Establecer idioma de corrección".'},{q:'El documento se corrompió',a:'Intenta "Abrir y reparar". Copia el contenido a un nuevo documento. Revisa historial de versiones en OneDrive.'},{q:'¿Cómo agrego una firma digital?',a:'Insertar → Línea de firma. Necesitas un certificado digital instalado.'}]},
+  surface:{name:'Surface',icon:'💻',color:'#f0f0f0',desc:'Dispositivos Surface: laptops y tablets.',faqs:[{q:'Mi Surface no enciende',a:'Mantén presionado el botón de encendido 20 segundos. Conecta el cargador oficial y espera 15 min.'},{q:'La pantalla táctil no responde',a:'Reinicia. Administrador de dispositivos → Dispositivos de interfaz → Pantalla táctil → Deshabilitar y habilitar.'},{q:'¿Cómo recupero Windows?',a:'Configuración → Sistema → Recuperación → "Restablecer este PC". Elige si conservar archivos o eliminar todo.'},{q:'No carga la batería',a:'Usa solo el cargador original. Limpia conectores. Administrador de dispositivos → Baterías → actualiza drivers.'}]},
+  intune:{name:'Intune',icon:'🛡️',color:'#ffe8ec',desc:'Gestión de dispositivos y apps empresariales.',faqs:[{q:'¿Cómo inscribo un dispositivo?',a:'Configuración → Cuentas → Acceso a trabajo o escuela → Conectar. Ingresa credenciales de tu organización.'},{q:'Intune no aplica políticas',a:'Fuerza sincronización: Configuración → Cuentas → Acceso a trabajo → Información → Sincronizar.'}]},
+};
+
+const SEARCH_DATA=[
+  {id:'win-update',title:'Actualizar a Windows 11',desc:'Guía para actualizar tu PC de forma segura.',tags:['windows','actualizar','windows 11','upgrade']},
+  {id:'outlook-access',title:'No puedo acceder a mi cuenta de Outlook',desc:'Recupera el acceso con verificación en dos pasos.',tags:['outlook','cuenta','contraseña','acceso','correo']},
+  {id:'teams-audio',title:'Teams: problemas de audio y video',desc:'Diagnóstica y corrige problemas de micrófono y cámara.',tags:['teams','audio','video','micrófono']},
+  {id:'xbox-pass',title:'Xbox Game Pass: activar suscripción',desc:'Suscríbete o cancela Xbox Game Pass Ultimate.',tags:['xbox','game pass','suscripción','juegos']},
+  {id:'onedrive-space',title:'Liberar espacio en OneDrive',desc:'Gestiona almacenamiento y configura sincronización.',tags:['onedrive','espacio','almacenamiento','nube']},
+  {id:'reset-pass',title:'Cambiar o recuperar contraseña',desc:'Restablece tu contraseña de forma segura.',tags:['contraseña','password','recuperar','cuenta']},
+  {id:'account-security',title:'Autenticación en dos pasos',desc:'Agrega seguridad extra a tu cuenta Microsoft.',tags:['seguridad','autenticación','dos pasos','2fa']},
+  {id:'download-office',title:'Descargar e instalar Microsoft 365',desc:'Instala las apps de Office paso a paso.',tags:['office','microsoft 365','instalar','descargar']},
+  {id:'activate-office',title:'Activar licencia de Microsoft 365',desc:'Activa tu suscripción o clave de producto.',tags:['activar','licencia','office','clave']},
+  {id:'win-repair',title:'Reparar el inicio de Windows',desc:'Soluciona problemas de arranque.',tags:['windows','reparar','inicio','arranque','boot']},
+];
+
+const BOT_RESPONSES={
+  'activar windows':'Para activar Windows: Ve a Configuración → Sistema → Activación. Si compraste Windows con tu PC debería activarse automáticamente. ¿Necesitas más ayuda?',
+  'microsoft 365':'¿El problema es con la instalación, activación o alguna app específica como Word o Excel?',
+  'error':'Entiendo que tienes un error. ¿Puedes describir el mensaje exacto que aparece en pantalla?',
+  'contraseña':'Para recuperar tu contraseña: Ve a account.microsoft.com → "Olvidé mi contraseña". ¿Tienes acceso a tu correo alterno o teléfono?',
+  'outlook':'Para problemas con Outlook, ¿es la app de escritorio o outlook.com (web)? ¿Cuál es el error?',
+  'teams':'¿El problema en Teams es con audio/video, inicio de sesión, o no carga la aplicación?',
+  'xbox':'Para Xbox, ¿el problema es en consola o PC? ¿Con Game Pass, inicio de sesión o un juego específico?',
+  'facturación':'Para facturación, ve a account.microsoft.com/billing. ¿Hay un cargo incorrecto? Puedo transferirte con un agente.',
+  'agente humano':'Te transfiero con un agente humano. Tiempo de espera estimado: 8 minutos. ¿Deseas continuar?',
+  'cuenta':'Para problemas de cuenta: ¿es recuperación de contraseña, cuenta bloqueada, o configuración de seguridad?',
+  'windows':'Para problemas con Windows, ¿tienes un error específico o es un problema general de rendimiento?',
+  'default':'Gracias por tu mensaje. ¿Puedes darme más detalles? Por ejemplo: ¿qué producto usas y qué error ves?',
+};
+
+// ══════════════════════════════════════════════════════
+// TICKETS STATE
+// ══════════════════════════════════════════════════════
+let tickets = [
+  {id:'MS-20240001',name:'Carlos Ramírez',email:'carlos@example.com',product:'Windows 11',priority:'Alta',desc:'La PC no inicia correctamente después de la actualización KB5034441. Aparece pantalla azul con error INACCESSIBLE_BOOT_DEVICE.',status:'En proceso',date:'2025-05-10',updated:'2025-05-17'},
+  {id:'MS-20240002',name:'Ana González',email:'ana@example.com',product:'Microsoft 365',priority:'Normal',desc:'Excel muestra error al abrir archivos .xlsx enviados por correo. Los archivos del sistema local abren sin problema.',status:'Abierto',date:'2025-05-14',updated:'2025-05-14'},
+  {id:'MS-20240003',name:'Luis Torres',email:'luis@example.com',product:'Teams',priority:'Urgente',desc:'Teams no conecta audio en reuniones desde la actualización del martes. Afecta a todo el equipo de ventas (15 usuarios).',status:'Esperando respuesta',date:'2025-05-15',updated:'2025-05-18'},
+  {id:'MS-20240004',name:'María López',email:'maria@example.com',product:'Outlook',priority:'Normal',desc:'Los correos de un remitente específico no llegan. Revisé spam y reglas sin encontrar bloqueo.',status:'Cerrado',date:'2025-04-28',updated:'2025-05-02'},
+  {id:'MS-20240005',name:'Roberto Silva',email:'roberto@example.com',product:'OneDrive',priority:'Alta',desc:'OneDrive muestra error 0x80070005 al sincronizar carpeta de documentos. Las demás carpetas sincronizan bien.',status:'Abierto',date:'2025-05-17',updated:'2025-05-17'},
+];
+
+function renderTickets(list) {
+  const body = document.getElementById('ticketsTableBody');
+  if (!list.length) {
+    body.innerHTML = `<div class="empty-tickets"><div class="empty-icon">🎫</div><h3>No hay tickets que mostrar</h3><p>Cambia los filtros o crea un nuevo ticket de soporte.</p><button class="btn-primary" style="width:auto;padding:10px 24px" onclick="openModal('modal-ticket')">＋ Crear ticket</button></div>`;
+    return;
+  }
+  body.innerHTML = list.map(t => `
+    <div class="ticket-row" onclick="viewTicket('${t.id}')">
+      <div class="t-id">${t.id}</div>
+      <div class="t-subject">${t.product}<div class="t-sub">${t.desc.substring(0,60)}…</div></div>
+      <div class="t-product">${t.product}</div>
+      <div class="t-date">${formatDate(t.date)}</div>
+      <div class="t-priority"><span class="ticket-status priority-${t.priority.toLowerCase().replace(' ','')}">${t.priority}</span></div>
+      <div><span class="ticket-status status-${t.status.toLowerCase().replace(' ','-').replace(' ','')}">${t.status}</span></div>
+    </div>`).join('');
+}
+
+function renderStats() {
+  let base = tickets;
+  if(currentUser && currentUser.role==='usuario'){
+    base = tickets.filter(t=>t.email===currentUser.email||t.name===currentUser.name);
+  }
+  const total = base.length;
+  const abiertos = base.filter(t=>t.status==='Abierto').length;
+  const proceso = base.filter(t=>t.status==='En proceso'||t.status==='Esperando respuesta').length;
+  const cerrados = base.filter(t=>t.status==='Cerrado').length;
+  document.getElementById('ticketsStats').innerHTML = `
+    <div class="stat-card blue"><div class="stat-num">${total}</div><div class="stat-label">Total de tickets</div></div>
+    <div class="stat-card yellow"><div class="stat-num">${abiertos}</div><div class="stat-label">Abiertos</div></div>
+    <div class="stat-card red"><div class="stat-num">${proceso}</div><div class="stat-label">En proceso</div></div>
+    <div class="stat-card green"><div class="stat-num">${cerrados}</div><div class="stat-label">Cerrados</div></div>`;
+}
+
+function filterTickets() {
+  const q = document.getElementById('ticketSearch').value.toLowerCase();
+  const st = document.getElementById('filterStatus').value;
+  const pr = document.getElementById('filterPriority').value;
+  let base = tickets;
+  // Usuario solo ve SUS tickets (por nombre o email)
+  if(currentUser && currentUser.role==='usuario'){
+    base = tickets.filter(t=>
+      t.email===currentUser.email || t.name===currentUser.name
+    );
+  }
+  const filtered = base.filter(t => {
+    const matchQ = !q || t.id.toLowerCase().includes(q) || t.product.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q) || t.name.toLowerCase().includes(q);
+    const matchSt = !st || t.status === st;
+    const matchPr = !pr || t.priority === pr;
+    return matchQ && matchSt && matchPr;
+  });
+  renderTickets(filtered);
+}
+
+function viewTicket(id) {
+  const t = tickets.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('tdTitle').textContent = 'Ticket ' + t.id;
+  const statusColors = {'Abierto':'status-abierto','En proceso':'status-proceso','Cerrado':'status-cerrado','Esperando respuesta':'status-esperando'};
+  const priorityColors = {'Normal':'priority-normal','Alta':'priority-alta','Urgente':'priority-urgente'};
+  const role = currentUser ? currentUser.role : 'guest';
+  // Acciones segun rol
+  let actionsHtml = '';
+  if(t.status !== 'Cerrado'){
+    if(role==='usuario'){
+      actionsHtml=`<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-primary" style="width:auto;padding:9px 18px" onclick="closeAllModals();openModal('modal-chat')">💬 Agregar mensaje</button>
+        <button class="btn-secondary" style="width:auto;padding:9px 18px;margin-top:0" onclick="closeTicket('${t.id}')">✅ Marcar como resuelto</button>
+      </div>`;
+    } else if(role==='tecnico'||role==='admin'){
+      actionsHtml=`<div class="tec-action-bar">
+        <span style="font-size:12px;font-weight:600;color:var(--gray-text);margin-right:4px">Cambiar estado:</span>
+        <select id="tec-status-select" style="padding:7px 10px;font-size:12px;font-family:var(--font);border:1px solid var(--gray-mid);border-radius:var(--radius);outline:none">
+          <option ${t.status==='Abierto'?'selected':''}>Abierto</option>
+          <option ${t.status==='En proceso'?'selected':''}>En proceso</option>
+          <option ${t.status==='Esperando respuesta'?'selected':''}>Esperando respuesta</option>
+          <option ${t.status==='Cerrado'?'selected':''}>Cerrado</option>
+        </select>
+        <button class="btn-primary" style="width:auto;padding:7px 16px" onclick="changeTicketStatus('${t.id}')">Aplicar</button>
+        ${role==='admin'?`<span style="font-size:12px;font-weight:600;color:var(--gray-text);margin-left:8px;margin-right:4px">Prioridad:</span>
+        <select id="admin-priority-select" style="padding:7px 10px;font-size:12px;font-family:var(--font);border:1px solid var(--gray-mid);border-radius:var(--radius);outline:none">
+          <option ${t.priority==='Normal'?'selected':''}>Normal</option>
+          <option ${t.priority==='Alta'?'selected':''}>Alta</option>
+          <option ${t.priority==='Urgente'?'selected':''}>Urgente</option>
+        </select>
+        <button class="btn-secondary" style="width:auto;padding:7px 14px;margin-top:0" onclick="changeTicketPriority('${t.id}')">Aplicar</button>`:''}
+        ${!t.agent?`<button class="agent-assign-btn" onclick="openAssignAgentModal('${t.id}')">Asignar tecnico</button>`:`<span style="font-size:11px;color:var(--green);font-weight:600;margin-left:8px">✔ ${t.agent}</span><button class="agent-assign-btn" style="margin-left:6px" onclick="openAssignAgentModal('${t.id}')">Reasignar</button>`}
+      </div>`;
+    }
+  }
+  document.getElementById('tdBody').innerHTML = `
+    <div class="ticket-detail-row"><span class="label">Número de caso</span><span class="value"><strong>${t.id}</strong></span></div>
+    <div class="ticket-detail-row"><span class="label">Estado</span><span class="value"><span class="ticket-status ${statusColors[t.status]||''}">${t.status}</span></span></div>
+    <div class="ticket-detail-row"><span class="label">Prioridad</span><span class="value"><span class="ticket-status ${priorityColors[t.priority]||''}">${t.priority}</span></span></div>
+    <div class="ticket-detail-row"><span class="label">Producto</span><span class="value">${t.product}</span></div>
+    <div class="ticket-detail-row"><span class="label">Nombre</span><span class="value">${t.name}</span></div>
+    <div class="ticket-detail-row"><span class="label">Correo</span><span class="value">${t.email}</span></div>
+    <div class="ticket-detail-row"><span class="label">Agente asignado</span><span class="value">${t.agent||'Sin asignar'}</span></div>
+    <div class="ticket-detail-row"><span class="label">Fecha apertura</span><span class="value">${formatDate(t.date)}</span></div>
+    <div class="ticket-detail-row"><span class="label">Última actualización</span><span class="value">${formatDate(t.updated)}</span></div>
+    <div class="ticket-detail-row" style="flex-direction:column;gap:6px"><span class="label">Descripción del problema</span><span class="value" style="text-align:left;margin-top:4px;font-size:13px;line-height:1.6;color:var(--gray-text)">${t.desc}</span></div>
+    <div class="ticket-timeline">
+      <h4>Historial del ticket</h4>
+      ${getTimeline(t)}
+    </div>
+    ${actionsHtml}`;
+  openModal('modal-ticket-detail');
+}
+
+function getTimeline(t) {
+  const items = [
+    {dot:'blue',title:'Ticket creado',date:t.date,desc:`Ticket abierto por ${t.name} para el producto ${t.product}.`},
+  ];
+  if(t.status==='En proceso'||t.status==='Cerrado'||t.status==='Esperando respuesta'){
+    items.push({dot:'blue',title:'Ticket asignado',date:t.updated,desc:'Un agente de soporte ha tomado el caso y está investigando el problema.'});
+  }
+  if(t.status==='Esperando respuesta'){
+    items.push({dot:'yellow',title:'Esperando respuesta del cliente',date:t.updated,desc:'El agente ha enviado una respuesta y espera información adicional.'});
+  }
+  if(t.status==='Cerrado'){
+    items.push({dot:'green',title:'Ticket cerrado',date:t.updated,desc:'El problema fue resuelto satisfactoriamente y el ticket fue cerrado.'});
+  }
+  return items.map(i=>`<div class="timeline-item"><div class="timeline-dot ${i.dot}"></div><div class="timeline-info"><div class="t-title">${i.title}</div><div class="t-date">${formatDate(i.date)}</div><div class="t-desc">${i.desc}</div></div></div>`).join('');
+}
+
+function closeTicket(id) {
+  const t = tickets.find(x=>x.id===id);
+  if(t){ t.status='Cerrado'; t.updated=new Date().toISOString().slice(0,10); }
+  closeAllModals();
+  renderStats();
+  filterTickets();
+  updateBadge();
+  showToast('✅ Ticket ' + id + ' marcado como resuelto');
+}
+
+function updateBadge() {
+  const open = tickets.filter(t=>t.status!=='Cerrado').length;
+  const badge = document.getElementById('ticketBadge');
+  if(open>0){badge.style.display='inline';badge.textContent=open;}
+  else{badge.style.display='none';}
+}
+
+function formatDate(d) {
+  if(!d) return '—';
+  const [y,m,day] = d.split('-');
+  const months=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return `${parseInt(day)} ${months[parseInt(m)-1]} ${y}`;
+}
+
+// ══════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════
+function showPage(id) {
+  // ── ROLE GUARDS ──
+  if(id==='tecnico'){
+    if(!requireRole('tecnico','admin'))return;
+    renderTecnicoPanel();
+  }
+  if(id==='admin'){
+    if(!requireRole('admin'))return;
+    renderAdminPanel();
+  }
+  if(id==='tickets'){
+    if(!currentUser){showToast('⚠️ Inicia sesion para ver tus tickets.');openModal('modal-signin');return;}
+    // Tecnico va a su panel, no a la pagina de tickets de usuario
+    if(currentUser.role==='tecnico'){renderTecnicoPanel();id='tecnico';}
+  }
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.header-top nav a[id^="nav-"]').forEach(a=>a.classList.remove('active'));
+  const navEl = document.getElementById('nav-'+id);
+  if(navEl) navEl.classList.add('active');
+  if(id==='tickets'){renderStats();filterTickets();applyTicketPageRole();}
+  updateBreadcrumb(id);
+  window.scrollTo(0,0);
+}
+
+/* Aplica restricciones visuales en la pagina de tickets segun el rol */
+function applyTicketPageRole(){
+  if(!currentUser) return;
+  const btnNew=document.querySelector('.tickets-toolbar .btn-new');
+  if(!btnNew) return;
+  if(currentUser.role==='usuario'){
+    // Usuario: puede crear tickets, ve solo los suyos
+    btnNew.style.display='flex';
+    filterTickets(); // recalcula con filtro de usuario
+  } else if(currentUser.role==='admin'){
+    btnNew.style.display='flex'; // admin tambien puede crear
+  }
+}
+
+function updateBreadcrumb(page) {
+  const bc = document.getElementById('breadcrumb');
+  const labels={home:'Inicio',products:'Productos',status:'Estado de Servicios',search:'Resultados',tickets:'Mis Tickets','product-detail':'Producto'};
+  if(page==='home'){bc.innerHTML='<a onclick="showPage(\'home\')">Inicio</a>';}
+  else{bc.innerHTML=`<a onclick="showPage('home')">Inicio</a> <span>›</span> <span>${labels[page]||page}</span>`;}
+}
+
+function showProduct(key) {
+  const p=PRODUCTS[key];
+  if(!p){showToast('Abriendo soporte para '+key+'…');return;}
+  document.getElementById('productHeader').innerHTML=`<div class="product-page-icon" style="background:${p.color}">${p.icon}</div><div><h1>${p.name}</h1><p>${p.desc}</p></div>`;
+  document.getElementById('productTabs').innerHTML=`<div class="tab active" onclick="switchTab(event,'faq')">Preguntas frecuentes</div><div class="tab" onclick="switchTab(event,'contact')">Contactar soporte</div><div class="tab" onclick="switchTab(event,'articles')">Artículos</div>`;
+  const faqHtml=p.faqs.map((f,i)=>`<div class="faq-item" id="faq-${i}"><div class="faq-q" onclick="toggleFaq('faq-${i}')">${f.q}<span class="arrow">▼</span></div><div class="faq-a">${f.a}</div></div>`).join('');
+  const contactHtml=`<div style="display:flex;flex-direction:column;gap:12px;max-width:500px"><p style="font-size:13px;color:var(--gray-text);margin-bottom:8px">Elige cómo quieres contactar soporte para ${p.name}:</p><button class="btn-primary" onclick="openModal('modal-chat')" style="display:flex;align-items:center;gap:8px;justify-content:center">💬 Iniciar chat en vivo</button><button class="btn-secondary" onclick="openModal('modal-call')" style="display:flex;align-items:center;gap:8px;justify-content:center;margin-top:0">📞 Solicitar llamada</button><button class="btn-secondary" onclick="openModal('modal-ticket')" style="display:flex;align-items:center;gap:8px;justify-content:center;margin-top:0">🎫 Abrir ticket de soporte</button></div>`;
+  const relArticles=SEARCH_DATA.filter(a=>a.tags.some(t=>t.includes(key)||p.name.toLowerCase().includes(t)));
+  const articlesHtml=relArticles.length?relArticles.map(a=>`<div class="article-item" onclick="openArticle('${a.id}')" style="margin-bottom:4px"><div class="article-icon" style="background:${p.color}">${p.icon}</div><div class="article-body"><h3>${a.title}</h3><p>${a.desc}</p></div></div>`).join(''):`<p style="color:var(--gray-text);font-size:13px">Usa el buscador para encontrar artículos específicos.</p>`;
+  document.getElementById('productTabContent').innerHTML=`<div id="tab-faq" class="tab-content active">${faqHtml}</div><div id="tab-contact" class="tab-content">${contactHtml}</div><div id="tab-articles" class="tab-content">${articlesHtml}</div>`;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-product-detail').classList.add('active');
+  document.getElementById('breadcrumb').innerHTML=`<a onclick="showPage('home')">Inicio</a> <span>›</span> <a onclick="showPage('products')">Productos</a> <span>›</span> <span>${p.name}</span>`;
+  window.scrollTo(0,0);
+}
+
+function switchTab(e, name) {
+  const tabsEl = e.target.closest('.tabs');
+  tabsEl.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  e.target.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+function toggleFaq(id){document.getElementById(id).classList.toggle('open');}
+
+// ══════════════════════════════════════════════════════
+// SEARCH
+// ══════════════════════════════════════════════════════
+function searchFor(q){document.getElementById('searchInput').value=q;runSearch();}
+function runSearch(){
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  if(!q)return;
+  const results=SEARCH_DATA.filter(a=>a.title.toLowerCase().includes(q)||a.desc.toLowerCase().includes(q)||a.tags.some(t=>t.includes(q)||q.includes(t)));
+  document.getElementById('searchTitle').textContent=`Resultados para "${document.getElementById('searchInput').value.trim()}" (${results.length})`;
+  const container=document.getElementById('searchResultsContainer');
+  if(!results.length){
+    container.innerHTML=`<div class="no-results">😕 No encontramos artículos para esa búsqueda.<br/><br/><button class="btn-primary" style="width:auto;padding:10px 24px" onclick="openModal('modal-chat')">💬 Hablar con soporte</button></div>`;
+  }else{
+    container.innerHTML=results.map(r=>`<div class="search-result-item" onclick="openArticle('${r.id}')"><h3>${r.title}</h3><p>${r.desc}</p></div>`).join('');
+  }
+  showPage('search');
+}
+
+// ══════════════════════════════════════════════════════
+// ARTICLES
+// ══════════════════════════════════════════════════════
+function openArticle(id){
+  const a=ARTICLES[id];
+  if(!a){showToast('Abriendo artículo…');return;}
+  document.getElementById('articleTitle').textContent=a.title;
+  document.getElementById('articleContent').innerHTML=`<h3>${a.title}</h3><p style="font-size:13px;color:var(--gray-text);margin-bottom:16px">Sigue estos pasos para resolver el problema:</p><ol class="steps">${a.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="note">${a.note}</div>`;
+  openModal('modal-article');
+}
+
+// ══════════════════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════════════════
+function stopProp(e){e.stopPropagation();}
+function openModal(id){
+  if(id==='modal-ticket'){
+    // Solo usuario y admin pueden crear tickets
+    if(currentUser && currentUser.role==='tecnico'){
+      showToast('🔒 Los tecnicos no crean tickets. Solo gestionan los existentes.');return;
+    }
+    if(!currentUser){showToast('⚠️ Debes iniciar sesion para crear un ticket.');openModal('modal-signin');return;}
+    resetForms();
+    // Pre-llenar datos del usuario logueado
+    if(currentUser.role==='usuario'){
+      document.getElementById('t-name').value=currentUser.name;
+      document.getElementById('t-email').value=currentUser.email;
+      document.getElementById('t-name').readOnly=true;
+      document.getElementById('t-email').readOnly=true;
+      // Usuario no puede cambiar la prioridad — la asigna el admin
+      const priGroup=document.getElementById('t-priority').closest('.form-group');
+      priGroup.style.display='none';
+      document.getElementById('t-priority').value='Normal';
+    } else {
+      document.getElementById('t-name').readOnly=false;
+      document.getElementById('t-email').readOnly=false;
+      document.getElementById('t-priority').closest('.form-group').style.display='';
+    }
+  } else if(id==='modal-call'){resetForms();}
+  document.querySelectorAll('.modal').forEach(m=>m.style.display='none');
+  document.getElementById(id).style.display='block';
+  document.getElementById('overlay').classList.add('active');
+}
+function closeAllModals(){document.getElementById('overlay').classList.remove('active');}
+function closeModal(e){if(e.target===document.getElementById('overlay'))closeAllModals();}
+function resetForms(){
+  document.getElementById('ticketForm').style.display='block';
+  document.getElementById('ticketSuccess').style.display='none';
+  document.getElementById('callForm').style.display='block';
+  document.getElementById('callSuccess').style.display='none';
+}
+
+// ══════════════════════════════════════════════════════
+// FORMS
+// ══════════════════════════════════════════════════════
+function submitTicket(){
+  if(!requireRole('usuario','admin'))return;
+  const name=document.getElementById('t-name').value.trim();
+  const email=document.getElementById('t-email').value.trim();
+  const product=document.getElementById('t-product').value;
+  const priority=document.getElementById('t-priority').value;
+  const desc=document.getElementById('t-desc').value.trim();
+  if(!name||!email||!product||!desc){showToast('⚠️ Completa todos los campos requeridos');return;}
+  if(!email.includes('@')){showToast('⚠️ Ingresa un correo válido');return;}
+  const id='MS-'+Date.now().toString().slice(-8);
+  const today=new Date().toISOString().slice(0,10);
+  tickets.unshift({id,name,email,product,priority,desc,status:'Abierto',date:today,updated:today});
+  document.getElementById('ticketNum').textContent=id;
+  document.getElementById('ticketForm').style.display='none';
+  document.getElementById('ticketSuccess').style.display='block';
+  updateBadge();
+}
+
+function submitCall(){
+  const name=document.getElementById('c-name').value.trim();
+  const phone=document.getElementById('c-phone').value.trim();
+  if(!name||!phone){showToast('⚠️ Completa nombre y teléfono');return;}
+  document.getElementById('callFolio').textContent='LL-'+Date.now().toString().slice(-6);
+  document.getElementById('callForm').style.display='none';
+  document.getElementById('callSuccess').style.display='block';
+}
+
+function submitSignin(){
+  const email=document.getElementById('si-email').value.trim();
+  const pass=document.getElementById('si-pass').value.trim();
+  const role=document.getElementById('si-role').value;
+  if(!email||!pass){showToast('Completa correo y contrasena');return;}
+  closeAllModals();
+  const names={usuario:'Carlos Ramirez',tecnico:'Ana Gonzalez',admin:'Roberto Silva'};
+  applyLogin(names[role]||email, role, email);
+}
+
+function loginAs(role){
+  const profiles={
+    usuario:{name:'Carlos Ramirez',email:'carlos@example.com'},
+    tecnico:{name:'Ana Gonzalez',email:'ana.tech@microsoft.com'},
+    admin:{name:'Roberto Silva',email:'admin@microsoft.com'}
+  };
+  const p=profiles[role];
+  closeAllModals();
+  applyLogin(p.name, role, p.email);
+}
+
+let currentUser=null;
+
+/* ── PERMISSION GUARD ──
+   Devuelve true si el usuario actual tiene el rol requerido.
+   Si no, muestra un toast y retorna false.
+*/
+function requireRole(...roles){
+  if(!currentUser){showToast('⚠️ Debes iniciar sesion para realizar esta accion.');openModal('modal-signin');return false;}
+  if(!roles.includes(currentUser.role)){
+    const labels={usuario:'Usuario',tecnico:'Tecnico',admin:'Administrador'};
+    const allowed=roles.map(r=>labels[r]).join(' o ');
+    showToast(`🔒 Acceso denegado. Esta funcion es solo para: ${allowed}.`);
+    return false;
+  }
+  return true;
+}
+
+function applyLogin(name, role, email){
+  currentUser={name,role,email};
+  // Header buttons
+  document.getElementById('btn-signin-nav').style.display='none';
+  document.getElementById('user-menu').style.display='flex';
+  document.getElementById('user-name-nav').textContent=name.split(' ')[0];
+  const avatars={usuario:'&#x1F464;',tecnico:'&#x1F6E0;',admin:'&#x1F451;'};
+  document.getElementById('user-avatar').innerHTML=avatars[role]||'&#x1F464;';
+  // Role bar
+  const roleBar=document.getElementById('role-bar');
+  roleBar.style.display='flex';
+  roleBar.className='';
+  const labels={usuario:'Usuario',tecnico:'Tecnico de Soporte',admin:'Administrador'};
+  const icons={usuario:'&#x1F464;',tecnico:'&#x1F6E0;',admin:'&#x1F451;'};
+  const perms={
+    usuario:'Permisos: crear tickets, ver tus propios tickets.',
+    tecnico:'Permisos: ver todos los tickets, asignar personal, cambiar estado.',
+    admin:'Permisos: acceso total — tickets, prioridades, tecnicos, usuarios.'
+  };
+  roleBar.innerHTML=`${icons[role]} Sesion activa como <strong>${name}</strong> &nbsp;<span class="role-badge role-${role}">${labels[role]}</span>&nbsp;&nbsp;|&nbsp;&nbsp;${perms[role]}`;
+  roleBar.classList.add('bar-'+role);
+  // Nav links — mostrar SOLO lo que el rol puede usar
+  document.getElementById('nav-tickets').style.display=(role==='usuario'||role==='admin')?'':'none';
+  document.getElementById('nav-tecnico').style.display=(role==='tecnico'||role==='admin')?'':'none';
+  document.getElementById('nav-admin').style.display=(role==='admin')?'':'none';
+  // Dropdown info
+  document.getElementById('dd-name').textContent=name;
+  const ddBadge=document.getElementById('dd-role-badge');
+  ddBadge.textContent=labels[role];
+  ddBadge.className='role-badge role-'+role;
+  // Toast bienvenida con permisos claros
+  const msgs={
+    usuario:`👤 Bienvenido, ${name}. Puedes crear nuevos tickets y consultar el estado de los tuyos.`,
+    tecnico:`🛠️ Bienvenido, ${name}. Puedes gestionar tickets, asignar personal y cambiar estados.`,
+    admin:`👑 Bienvenido, ${name}. Tienes acceso completo: tickets, prioridades, tecnicos y usuarios.`
+  };
+  showToast(msgs[role]);
+  // Redirect al panel correspondiente
+  if(role==='tecnico'){renderTecnicoPanel();showPage('tecnico');}
+  else if(role==='admin'){renderAdminPanel();showPage('admin');}
+  else{renderStats();filterTickets();showPage('tickets');}
+  updateBadge();
+  // Ocultar/mostrar el boton "Nuevo ticket" segun rol
+  applyTicketPageRole();
+}
+
+function logout(){
+  currentUser=null;
+  document.getElementById('btn-signin-nav').style.display='';
+  document.getElementById('user-menu').style.display='none';
+  document.getElementById('role-bar').style.display='none';
+  document.getElementById('nav-tickets').style.display='';
+  document.getElementById('nav-tecnico').style.display='none';
+  document.getElementById('nav-admin').style.display='none';
+  closeUserMenu();
+  showPage('home');
+  showToast('Sesion cerrada correctamente.');
+}
+
+function toggleUserMenu(){
+  const dd=document.getElementById('user-dropdown');
+  dd.style.display=dd.style.display==='none'?'block':'none';
+}
+function closeUserMenu(){document.getElementById('user-dropdown').style.display='none';}
+document.addEventListener('click',function(e){
+  const menu=document.getElementById('user-menu');
+  if(menu&&!menu.contains(e.target))closeUserMenu();
+});
+
+// ======================================================
+// TECNICO PANEL
+// ======================================================
+function renderTecnicoPanel(){
+  const total=tickets.length;
+  const abiertos=tickets.filter(t=>t.status==='Abierto').length;
+  const proceso=tickets.filter(t=>t.status==='En proceso'||t.status==='Esperando respuesta').length;
+  const cerrados=tickets.filter(t=>t.status==='Cerrado').length;
+  document.getElementById('tecnico-stats').innerHTML=`
+    <div class="stat-card blue"><div class="stat-num">${total}</div><div class="stat-label">Total tickets</div></div>
+    <div class="stat-card yellow"><div class="stat-num">${abiertos}</div><div class="stat-label">Abiertos</div></div>
+    <div class="stat-card red"><div class="stat-num">${proceso}</div><div class="stat-label">En proceso</div></div>
+    <div class="stat-card green"><div class="stat-num">${cerrados}</div><div class="stat-label">Cerrados</div></div>`;
+  renderTecnicoTickets();
+}
+
+function renderTecnicoTickets(){
+  const stF=document.getElementById('tec-filter-status').value;
+  const prF=document.getElementById('tec-filter-priority').value;
+  const list=tickets.filter(t=>{
+    return (!stF||t.status===stF)&&(!prF||t.priority===prF);
+  });
+  const body=document.getElementById('tecnico-table-body');
+  const statusColors={'Abierto':'status-abierto','En proceso':'status-proceso','Cerrado':'status-cerrado','Esperando respuesta':'status-esperando'};
+  const priorityColors={'Normal':'priority-normal','Alta':'priority-alta','Urgente':'priority-urgente'};
+  body.innerHTML=list.map(t=>`
+    <div class="tec-ticket-row" onclick="viewTecnicoTicket('${t.id}')">
+      <div class="t-id">${t.id}</div>
+      <div><div style="font-weight:600;font-size:13px">${t.product}</div><div style="font-size:11px;color:var(--gray-text)">${t.desc.substring(0,55)}...</div></div>
+      <div style="font-size:12px">${t.name}</div>
+      <div class="col-product" style="font-size:12px;color:var(--gray-text)">${t.product}</div>
+      <div><span class="ticket-status ${priorityColors[t.priority]||''}">${t.priority}</span></div>
+      <div>${t.agent?`<span style="font-size:11px;color:var(--green);font-weight:600">&#x2714; ${t.agent}</span>`:`<button class="agent-assign-btn" onclick="event.stopPropagation();assignToMe('${t.id}')">Asignarme</button>`}</div>
+      <div><span class="ticket-status ${statusColors[t.status]||''}">${t.status}</span></div>
+    </div>`).join('')||`<div class="empty-tickets"><div class="empty-icon">&#x1F3AB;</div><h3>No hay tickets con esos filtros</h3></div>`;
+}
+
+function assignToMe(id){
+  if(!requireRole('tecnico','admin'))return;
+  const t=tickets.find(x=>x.id===id);
+  if(t){
+    t.agent=currentUser?currentUser.name:'Ana Gonzalez';
+    t.status='En proceso';
+    t.updated=new Date().toISOString().slice(0,10);
+    renderTecnicoPanel();
+    showToast('Ticket '+id+' asignado a ti correctamente.');
+  }
+}
+
+function viewTecnicoTicket(id){
+  const t=tickets.find(x=>x.id===id);
+  if(!t)return;
+  document.getElementById('tdTitle').textContent='Ticket '+t.id+' — Vista Tecnico';
+  const statusColors={'Abierto':'status-abierto','En proceso':'status-proceso','Cerrado':'status-cerrado','Esperando respuesta':'status-esperando'};
+  const priorityColors={'Normal':'priority-normal','Alta':'priority-alta','Urgente':'priority-urgente'};
+  document.getElementById('tdBody').innerHTML=`
+    <div class="ticket-detail-row"><span class="label">Numero de caso</span><span class="value"><strong>${t.id}</strong></span></div>
+    <div class="ticket-detail-row"><span class="label">Estado</span><span class="value"><span class="ticket-status ${statusColors[t.status]||''}">${t.status}</span></span></div>
+    <div class="ticket-detail-row"><span class="label">Prioridad</span><span class="value"><span class="ticket-status ${priorityColors[t.priority]||''}">${t.priority}</span></span></div>
+    <div class="ticket-detail-row"><span class="label">Producto</span><span class="value">${t.product}</span></div>
+    <div class="ticket-detail-row"><span class="label">Cliente</span><span class="value">${t.name} &mdash; ${t.email}</span></div>
+    <div class="ticket-detail-row"><span class="label">Agente asignado</span><span class="value">${t.agent||'Sin asignar'}</span></div>
+    <div class="ticket-detail-row" style="flex-direction:column;gap:6px"><span class="label">Descripcion</span><span class="value" style="text-align:left;margin-top:4px;font-size:13px;line-height:1.6;color:var(--gray-text)">${t.desc}</span></div>
+    <div class="ticket-timeline"><h4>Historial</h4>${getTimeline(t)}</div>
+    <div class="tec-action-bar">
+      <span style="font-size:12px;font-weight:600;color:var(--gray-text);margin-right:4px">Cambiar estado:</span>
+      <select id="tec-status-select" style="padding:7px 10px;font-size:12px;font-family:var(--font);border:1px solid var(--gray-mid);border-radius:var(--radius);outline:none">
+        <option ${t.status==='Abierto'?'selected':''}>Abierto</option>
+        <option ${t.status==='En proceso'?'selected':''}>En proceso</option>
+        <option ${t.status==='Esperando respuesta'?'selected':''}>Esperando respuesta</option>
+        <option ${t.status==='Cerrado'?'selected':''}>Cerrado</option>
+      </select>
+      <button class="btn-primary" style="width:auto;padding:7px 16px" onclick="changeTicketStatus('${t.id}')">Aplicar</button>
+      ${!t.agent?`<button class="agent-assign-btn" onclick="assignToMe('${t.id}');closeAllModals()">Asignarme este ticket</button>`:''}
+      <button class="btn-secondary" style="width:auto;padding:7px 14px;margin-top:0" onclick="closeAllModals();openModal('modal-chat')">&#x1F4AC; Responder cliente</button>
+    </div>`;
+  openModal('modal-ticket-detail');
+}
+
+function changeTicketStatus(id){
+  if(!requireRole('tecnico','admin'))return;
+  const t=tickets.find(x=>x.id===id);
+  const newStatus=document.getElementById('tec-status-select').value;
+  if(t){
+    t.status=newStatus;
+    t.updated=new Date().toISOString().slice(0,10);
+    closeAllModals();
+    renderTecnicoPanel();
+    renderStats();
+    filterTickets();
+    updateBadge();
+    showToast('Estado del ticket '+id+' cambiado a: '+newStatus);
+  }
+}
+
+// ======================================================
+// ADMIN PANEL
+// ======================================================
+let users=[
+  {id:1,name:'Carlos Ramirez',email:'carlos@example.com',role:'usuario'},
+  {id:2,name:'Ana Gonzalez',email:'ana.tech@microsoft.com',role:'tecnico'},
+  {id:3,name:'Roberto Silva',email:'admin@microsoft.com',role:'admin'},
+  {id:4,name:'Maria Lopez',email:'maria@example.com',role:'usuario'},
+  {id:5,name:'Luis Torres',email:'luis@example.com',role:'usuario'},
+];
+
+function renderAdminPanel(){
+  // KPIs
+  const total=tickets.length;
+  const abiertos=tickets.filter(t=>t.status==='Abierto').length;
+  const proceso=tickets.filter(t=>t.status==='En proceso'||t.status==='Esperando respuesta').length;
+  const cerrados=tickets.filter(t=>t.status==='Cerrado').length;
+  document.getElementById('admin-kpi').innerHTML=`
+    <div class="stat-card blue"><div class="stat-num">${total}</div><div class="stat-label">Tickets totales</div></div>
+    <div class="stat-card yellow"><div class="stat-num">${abiertos}</div><div class="stat-label">Sin resolver</div></div>
+    <div class="stat-card red"><div class="stat-num">${proceso}</div><div class="stat-label">En proceso</div></div>
+    <div class="stat-card green"><div class="stat-num">${cerrados}</div><div class="stat-label">Resueltos</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--blue)">${users.length}</div><div class="stat-label">Usuarios registrados</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--green)">${users.filter(u=>u.role==='tecnico').length}</div><div class="stat-label">Tecnicos activos</div></div>`;
+  renderAdminUsers();
+  renderAdminTickets();
+  renderReports();
+  renderPerfMetrics();
+}
+
+function renderAdminUsers(){
+  const rolLabels={usuario:'Usuario',tecnico:'Tecnico',admin:'Admin'};
+  const rolColors={usuario:'role-usuario',tecnico:'role-tecnico',admin:'role-admin'};
+  document.getElementById('admin-users-body').innerHTML=users.map(u=>`
+    <div class="admin-user-row">
+      <div><div style="font-weight:600;font-size:13px">${u.name}</div><div style="font-size:11px;color:var(--gray-text)">#${u.id}</div></div>
+      <div class="col-email" style="font-size:12px;color:var(--gray-text)">${u.email}</div>
+      <div><select onchange="changeUserRole(${u.id},this.value)" style="padding:4px 8px;font-size:11px;border:1px solid var(--gray-mid);border-radius:var(--radius);font-family:var(--font);outline:none;cursor:pointer">
+        <option value="usuario" ${u.role==='usuario'?'selected':''}>Usuario</option>
+        <option value="tecnico" ${u.role==='tecnico'?'selected':''}>Tecnico</option>
+        <option value="admin" ${u.role==='admin'?'selected':''}>Admin</option>
+      </select></div>
+      <div><button onclick="deleteUser(${u.id})" style="background:none;border:1px solid var(--red);color:var(--red);padding:4px 10px;border-radius:var(--radius);font-size:11px;cursor:pointer;font-family:var(--font);transition:all .15s" onmouseover="this.style.background='var(--red)';this.style.color='white'" onmouseout="this.style.background='none';this.style.color='var(--red)'">Eliminar</button></div>
+    </div>`).join('');
+}
+
+function changeUserRole(id,role){
+  if(!requireRole('admin'))return;
+  const u=users.find(x=>x.id===id);
+  if(u){u.role=role;showToast('Rol de '+u.name+' cambiado a: '+role);}
+}
+
+function deleteUser(id){
+  if(!requireRole('admin'))return;
+  const u=users.find(x=>x.id===id);
+  if(!u)return;
+  if(users.length<=1){showToast('No puedes eliminar el ultimo usuario.');return;}
+  users=users.filter(x=>x.id!==id);
+  renderAdminUsers();
+  showToast('Usuario '+u.name+' eliminado del sistema.');
+}
+
+function openAddUserModal(){openModal('modal-add-user');}
+
+function addUser(){
+  if(!requireRole('admin'))return;
+  const name=document.getElementById('nu-name').value.trim();
+  const email=document.getElementById('nu-email').value.trim();
+  const role=document.getElementById('nu-role').value;
+  if(!name||!email){showToast('Completa nombre y correo.');return;}
+  const newId=Math.max(...users.map(u=>u.id))+1;
+  users.push({id:newId,name,email,role});
+  closeAllModals();
+  renderAdminUsers();
+  showToast('Usuario '+name+' creado correctamente.');
+}
+
+function renderAdminTickets(){
+  const statusColors={'Abierto':'status-abierto','En proceso':'status-proceso','Cerrado':'status-cerrado','Esperando respuesta':'status-esperando'};
+  const priorityColors={'Normal':'priority-normal','Alta':'priority-alta','Urgente':'priority-urgente'};
+  document.getElementById('admin-tickets-body').innerHTML=tickets.map(t=>`
+    <div class="admin-ticket-row" onclick="viewTicket('${t.id}')">
+      <div class="t-id">${t.id}</div>
+      <div style="font-size:12px">${t.desc.substring(0,70)}...</div>
+      <div style="font-size:12px;color:var(--gray-text)">${t.product}</div>
+      <div><span class="ticket-status ${statusColors[t.status]||''}">${t.status}</span></div>
+      <div><span class="ticket-status ${priorityColors[t.priority]||''}">${t.priority}</span></div>
+    </div>`).join('');
+}
+
+function renderReports(){
+  const byStatus={};
+  tickets.forEach(t=>{byStatus[t.status]=(byStatus[t.status]||0)+1;});
+  const colors={'Abierto':'#0078d4','En proceso':'#f7a700','Cerrado':'#107c10','Esperando respuesta':'#6264a7'};
+  const max=Math.max(...Object.values(byStatus));
+  document.getElementById('chart-status').innerHTML=Object.entries(byStatus).map(([k,v])=>`
+    <div class="chart-bar-wrap">
+      <span class="chart-bar-label">${k}</span>
+      <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${(v/max)*100}%;background:${colors[k]||'#888'}"></div></div>
+      <span class="chart-bar-val">${v}</span>
+    </div>`).join('');
+  const byProduct={};
+  tickets.forEach(t=>{byProduct[t.product]=(byProduct[t.product]||0)+1;});
+  const maxP=Math.max(...Object.values(byProduct));
+  document.getElementById('chart-product').innerHTML=Object.entries(byProduct).map(([k,v])=>`
+    <div class="chart-bar-wrap">
+      <span class="chart-bar-label">${k}</span>
+      <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${(v/maxP)*100}%;background:var(--blue)"></div></div>
+      <span class="chart-bar-val">${v}</span>
+    </div>`).join('');
+}
+
+function renderPerfMetrics(){
+  const cerrados=tickets.filter(t=>t.status==='Cerrado');
+  const urgentes=tickets.filter(t=>t.priority==='Urgente').length;
+  const sinAsignar=tickets.filter(t=>!t.agent).length;
+  const tec=users.filter(u=>u.role==='tecnico').length;
+  document.getElementById('perf-metrics').innerHTML=`
+    <div style="background:var(--gray-bg);border-radius:var(--radius);padding:16px">
+      <div style="font-size:24px;font-weight:700;color:var(--green)">${tec>0?Math.round(cerrados.length/tec*10)/10:0}</div>
+      <div style="font-size:12px;color:var(--gray-text);margin-top:4px">Tickets resueltos por tecnico</div>
+    </div>
+    <div style="background:var(--gray-bg);border-radius:var(--radius);padding:16px">
+      <div style="font-size:24px;font-weight:700;color:var(--red)">${urgentes}</div>
+      <div style="font-size:12px;color:var(--gray-text);margin-top:4px">Tickets urgentes activos</div>
+    </div>
+    <div style="background:var(--gray-bg);border-radius:var(--radius);padding:16px">
+      <div style="font-size:24px;font-weight:700;color:var(--yellow)">${sinAsignar}</div>
+      <div style="font-size:12px;color:var(--gray-text);margin-top:4px">Sin asignar</div>
+    </div>
+    <div style="background:var(--gray-bg);border-radius:var(--radius);padding:16px">
+      <div style="font-size:24px;font-weight:700;color:var(--blue)">${tec}</div>
+      <div style="font-size:12px;color:var(--gray-text);margin-top:4px">Tecnicos activos</div>
+    </div>`;
+}
+
+function switchAdminTab(e, name){
+  document.getElementById('admin-tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  e.target.classList.add('active');
+  ['admin-users','admin-tickets','admin-reports','admin-config'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.classList.toggle('active',id===name);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// CHAT
+// ══════════════════════════════════════════════════════
+function sendChat(){
+  const input=document.getElementById('chatInput');
+  const msg=input.value.trim();
+  if(!msg)return;
+  appendChatMsg(msg,'user');
+  input.value='';
+  document.getElementById('quickReplies').style.display='none';
+  const typing=document.createElement('div');
+  typing.className='typing';typing.id='typing-indicator';
+  typing.innerHTML='<span></span><span></span><span></span>';
+  document.getElementById('chatMessages').appendChild(typing);
+  scrollChat();
+  setTimeout(()=>{
+    typing.remove();
+    const lc=msg.toLowerCase();
+    let resp=BOT_RESPONSES.default;
+    for(const[k,v] of Object.entries(BOT_RESPONSES)){if(lc.includes(k)){resp=v;break;}}
+    appendChatMsg(resp,'bot');
+  },1200);
+}
+function sendQuick(text){document.getElementById('chatInput').value=text;sendChat();}
+function appendChatMsg(text,type){
+  const div=document.createElement('div');
+  div.className='msg '+type;
+  if(type==='bot')div.innerHTML='<div class="msg-from">Asistente Microsoft</div>'+text;
+  else div.textContent=text;
+  document.getElementById('chatMessages').appendChild(div);
+  scrollChat();
+}
+function scrollChat(){const c=document.getElementById('chatMessages');c.scrollTop=c.scrollHeight;}
+
+// ══════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// INIT
+updateBadge();
+</script>
+</body>
+</html>
